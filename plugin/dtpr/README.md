@@ -1,6 +1,6 @@
 # DTPR authoring plugin
 
-Describe AI systems as DTPR datachains, author and iterate on the DTPR schema, and grade content for public comprehension — without leaving your Claude host. The plugin bundles **seven peer skills** and auto-registers the remote DTPR MCP at `https://api.dtpr.io/mcp`.
+Describe AI systems as DTPR datachains, author and iterate on the DTPR schema, grade content for public comprehension, and publish a datachain on Clarable — without leaving your Claude host. The plugin bundles **eight peer skills** and auto-registers two remote MCP servers: DTPR's at `https://api.dtpr.io/mcp`, and Clarable's at `https://api.clarable.com/mcp`, which only `dtpr-publish` uses.
 
 ## Install
 
@@ -30,6 +30,8 @@ Verify the MCP is live:
 
 You should see `dtpr` as a registered server. `/plugin list` should show `dtpr` as installed.
 
+`clarable` is listed too, as needing authentication. It is Clarable's server, used only to publish, and it needs a Clarable sign-in: choose it in `/mcp` and sign in (or create an account) in the browser window that opens. Claude Code mentions it once at startup. Nothing about the other seven skills depends on it, and you can leave it signed out, or switch it off in `/mcp`.
+
 **Claude Cowork**
 
 Upload the `plugin/dtpr/` directory via the Cowork plugin upload path. The bundled `.mcp.json` registers the remote MCP on install. Tool availability is probed at session start by `dtpr-describe-system` — see the capability matrix below.
@@ -55,7 +57,7 @@ When a capability is listed as "Probe at session start", the expected behavior i
 
 ## Skills
 
-The seven skills are peers — no runtime router. Users (and the description router) pick based on the judgment tier the question lives at.
+The eight skills are peers — no runtime router. Users (and the description router) pick based on the judgment tier the question lives at.
 
 | Skill | Tier | Use when |
 | --- | --- | --- |
@@ -66,8 +68,18 @@ The seven skills are peers — no runtime router. Users (and the description rou
 | `dtpr-symbol-design` | Symbol | Proposing or refining an SVG symbol for an element — three variants per round, local HTML preview, finalized markup. |
 | `dtpr-translate` | Locale | Filling in non-English locale rows on an element, category, or pasted English fragment, against the active manifest's locale allow-list. |
 | `dtpr-comprehension-audit` | Comprehension | Grading any DTPR content (an element, a category, a datachain-instance, or pasted markdown) against the public-comprehension rubric. |
+| `dtpr-publish` | Publishing | Publishing a finished datachain on Clarable: as a public page on Clarable Commons with its own link (CC BY 4.0, deletable, never edited), or as a Technology in an organization's Clarable Inventory. Needs a Clarable sign-in. |
 
 Each schema-tier skill (`dtpr-datachain-structure`, `dtpr-category-audit`, `dtpr-element-design`) emits the `pnpm --filter ./api schema:new <type> <YYYY-MM-DD>-beta` command line as a handoff — the skill does not invoke it. Human edits YAML in the resulting beta directory, validates with `schema:validate`, opens a PR. `dtpr-element-design` hands off the SVG step to `dtpr-symbol-design`, which writes a local HTML preview but never into `api/schemas/<type>/<version>/symbols/` — the user saves the chosen variant themselves.
+
+## Publishing
+
+`dtpr-publish` is the one skill that reaches outside DTPR. The datachain JSON is the portable artifact: it validates against the open schema and can be published anywhere. [Clarable](https://clarable.com), the platform Helpful Places runs, is one place to publish it.
+
+- **Clarable Commons** is free for anyone with an account. A datachain becomes an unlisted public page at `commons.clarable.com/d/<key>`, licensed CC BY 4.0. It can be deleted but not edited, and the skill says so, and what the licence means, before every publish.
+- **A Customer's Inventory** is for people who sign in as part of an organization that uses Clarable. The datachain is saved as a draft Technology; publishing it on the organization's website is a separate, separately confirmed step.
+
+Clarable validates and resolves every datachain against `api.dtpr.io` itself; it does not trust the skill's validation. The names of Clarable's tools are a contract between this repository and `Helpful-Places/hp-app`: `CLARABLE_TOOLS` in `evals/verify.mjs` and a request spec there hold the same list.
 
 ## References
 

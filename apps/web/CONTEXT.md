@@ -14,7 +14,7 @@ _Avoid_: User, customer, client
 Someone building on DTPR through the REST API or the MCP server.
 
 **Agent skill**:
-One of the seven `SKILL.md` files in `plugin/dtpr/skills` that let an AI coding assistant describe a system as a datachain, audit or extend the taxonomy, or grade content for comprehension. The Claude plugin is one way to install them; the MCP server also serves them as prompts.
+One of the eight `SKILL.md` files in `plugin/dtpr/skills` that let an AI coding assistant describe a system as a datachain, audit or extend the taxonomy, grade content for comprehension, or publish a datachain. The Claude plugin is one way to install them; the MCP server also serves them as prompts.
 _Avoid_: Claude skill
 
 **Guide**:

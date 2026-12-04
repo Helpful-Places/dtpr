@@ -1,0 +1,72 @@
+{
+  "skill": "dtpr-publish",
+  "description": "Baseline eval prompts. should_trigger entries must invoke the skill; should_not_trigger entries must not. Compatible with skill-creator's run_loop.py.",
+  "should_trigger": [
+    {
+      "id": "publish-finished-datachain",
+      "prompt": "That datachain looks right. Publish it."
+    },
+    {
+      "id": "link-to-share",
+      "prompt": "Can you give me a link I can share so my colleagues can read this datachain?"
+    },
+    {
+      "id": "put-on-clarable",
+      "prompt": "Put this datachain on Clarable."
+    },
+    {
+      "id": "add-to-register",
+      "prompt": "Add this to our register. We're the City of Long Beach."
+    },
+    {
+      "id": "update-register-entry",
+      "prompt": "Update our entry for the parking kiosk with this new version of the datachain."
+    },
+    {
+      "id": "publish-from-file",
+      "prompt": "I have a DTPR datachain saved as kiosk.json. Publish it as a public page."
+    },
+    {
+      "id": "list-my-pages",
+      "prompt": "What have I published on Clarable Commons?"
+    },
+    {
+      "id": "delete-commons-page",
+      "prompt": "Delete the Commons page I published for the library kiosk."
+    },
+    {
+      "id": "publish-to-website",
+      "prompt": "The gunshot detector entry is saved as a draft in our Inventory. Make it public on our website."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "id": "refactor-ts",
+      "prompt": "Refactor this TypeScript module to use async/await instead of promise chains."
+    },
+    {
+      "id": "publish-npm",
+      "prompt": "Publish this package to npm with a patch version bump."
+    },
+    {
+      "id": "deploy-site",
+      "prompt": "Deploy the docs site to production."
+    },
+    {
+      "id": "share-google-doc",
+      "prompt": "Share this Google Doc with my team and give them edit access."
+    },
+    {
+      "id": "cross-sibling:dtpr-describe-system:parking-kiosk",
+      "prompt": "Describe our facial-recognition parking kiosk at the downtown garage as a DTPR datachain."
+    },
+    {
+      "id": "cross-sibling:dtpr-describe-system:gunshot-detector",
+      "prompt": "City contracted with a vendor that streams microphone data through a classifier to detect gunshots. I need to disclose how it works to the public."
+    },
+    {
+      "id": "cross-sibling:dtpr-comprehension-audit:grade-accept-deny-element",
+      "prompt": "Grade the accept_deny element for comprehension — would a non-technical person encountering it in an app understand it on first read?"
+    }
+  ]
+}

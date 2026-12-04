@@ -75,6 +75,14 @@
     {
       "id": "cross-sibling:dtpr-datachain-structure:generative-output",
       "prompt": "How should DTPR's datachain-type itself handle generative AI in public-facing kiosks? Does the current shape need a new required category?"
+    },
+    {
+      "id": "cross-sibling:dtpr-publish:publish-finished-datachain",
+      "prompt": "That datachain looks right. Publish it."
+    },
+    {
+      "id": "cross-sibling:dtpr-publish:update-register-entry",
+      "prompt": "Update our entry for the parking kiosk with this new version of the datachain."
     }
   ]
 }

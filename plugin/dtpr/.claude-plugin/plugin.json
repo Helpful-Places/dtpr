@@ -1,7 +1,7 @@
 {
   "name": "dtpr",
-  "description": "Digital Trust for Places and Routines — an authoring studio for DTPR. Describe AI systems as validated DTPR datachains, critique and design the schema at meta-structure, category, and element tiers, and grade content for public comprehension. Wraps the remote MCP at api.dtpr.io/mcp.",
-  "version": "0.3.4",
+  "description": "Digital Trust for Places and Routines — an authoring studio for DTPR. Describe AI systems as validated DTPR datachains, critique and design the schema at meta-structure, category, and element tiers, grade content for public comprehension, and publish a datachain on Clarable. Wraps the remote MCP at api.dtpr.io/mcp; publishing uses Clarable's at api.clarable.com/mcp.",
+  "version": "0.4.0",
   "author": {
     "name": "Helpful Places",
     "url": "https://helpfulplaces.com"

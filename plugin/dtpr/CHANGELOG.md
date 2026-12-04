@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 — 2026-12-04
+
+**Publish a datachain.** A new eighth skill, `dtpr-publish`, takes a finished datachain and publishes it on Clarable: as a public page on Clarable Commons with its own link, or as a Technology in an organization's Clarable Inventory. Until now the studio ended at a validated JSON in the chat.
+
+### Added
+
+- **`dtpr-publish`** — checks who is signed in to Clarable, validates the datachain, picks the destination, shows everything that would become public (including the `authoring_provenance` block) and waits for an explicit yes. For Commons it says three things before every publish: the page is public, it cannot be edited afterwards, and it is published under CC BY 4.0. Passages quoted from the person's own documents are left out of a Commons page unless they say they may publish them. Saving to an Inventory and publishing the page on the organization's website are separate, separately confirmed steps. Also lists and deletes the person's Commons pages.
+- **`.mcp.json`** — a second remote server, `clarable`, at `https://api.clarable.com/mcp`. It signs people in with OAuth; nothing is sent to it until a person signs in. The other seven skills do not use it.
+- **`evals/publish.evals.json`** — triggers for the new skill, with cross-sibling entries against `dtpr-describe-system` and `dtpr-comprehension-audit`.
+
+### Changed
+
+- **`dtpr-describe-system`** — the closing question offers to publish, routing to `dtpr-publish`. It does not publish itself.
+- **All seven existing `SKILL.md` files** — sibling routing names `dtpr-publish`.
+- **`evals/verify.mjs`** — the tool-name check also accepts `CLARABLE_TOOLS`, the names of Clarable's tools, which live in another repository. The same list is asserted by a request spec in `Helpful-Places/hp-app`, so a rename breaks a test on one side or the other. The `.mcp.json` check requires the `clarable` server to be `https` and to carry no `Authorization` header.
+- **`README.md`, both `marketplace.json` files** — seven skills become eight.
+- **`.claude-plugin/plugin.json`** — version bumped to 0.4.0.
+- **`.mcp.json`** — `User-Agent` header synced to `dtpr-claude-plugin/0.4.0`.
+
 ## 0.3.4 — 2026-10-20
 
 **Symbols are saved into the schema version.** The legacy `app/` site, and with it `app/public/dtpr-icons/symbols/`, is removed. Symbols live with the schema release they belong to.

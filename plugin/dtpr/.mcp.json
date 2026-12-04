@@ -3,7 +3,11 @@
     "type": "http",
     "url": "https://api.dtpr.io/mcp",
     "headers": {
-      "User-Agent": "dtpr-claude-plugin/0.3.4"
+      "User-Agent": "dtpr-claude-plugin/0.4.0"
     }
+  },
+  "clarable": {
+    "type": "http",
+    "url": "https://api.clarable.com/mcp"
   }
 }
