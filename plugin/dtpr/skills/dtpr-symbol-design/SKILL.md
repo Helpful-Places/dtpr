@@ -28,6 +28,7 @@ In both modes, the skill produces **three distinct variants per round** rather t
 - **`dtpr-category-audit`** — the user wants to evaluate the whole category's icon coherence ("do the `processing_*` icons look like a family?"). Symbol design draws one icon at a time; whole-category visual review belongs to the sibling.
 - **`dtpr-describe-system`** — the user wants to document a real AI system. No new symbol work is needed for that; existing icons resolve via `get_icon_url`.
 - **`dtpr-comprehension-audit`** — the user wants to grade an existing symbol against the public-comprehension rubric without proposing changes. This skill produces proposals.
+- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
 ## Security framing
 

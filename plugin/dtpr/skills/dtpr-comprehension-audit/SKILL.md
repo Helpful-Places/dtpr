@@ -19,15 +19,16 @@ The skill grades only. It does not modify schema content, draft new elements, or
 
 ## Sibling routing
 
-This skill is one of six peers in the DTPR authoring studio. Route elsewhere when the ask is not about grading existing content:
+This skill is one of eight peers in the DTPR authoring studio. Route elsewhere when the ask is not about grading existing content:
 
 - **`dtpr-describe-system`** — the user wants to turn a described AI system into a validated DatachainInstance. Any "describe X as a datachain" framing belongs there.
 - **`dtpr-datachain-structure`** — the user wants to critique or propose changes to the datachain-type shape itself (which categories exist, required vs optional, category-level retirement, the `manifest.locales` allow-list).
 - **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or missing elements.
 - **`dtpr-element-design`** — the user wants to draft a new element (title, description, symbol direction, variables) or retire/replace an existing one.
 - **`dtpr-translate`** — the user wants to fill in non-English locale rows on the graded content. This skill grades text in the locales it reads; it does not produce new translations.
+- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
-When grading surfaces a gap that one of the five siblings should address, name the sibling in the summary paragraph and hand the user the next step.
+When grading surfaces a gap that a sibling should address, name the sibling in the summary paragraph and hand the user the next step.
 
 ## Security framing
 

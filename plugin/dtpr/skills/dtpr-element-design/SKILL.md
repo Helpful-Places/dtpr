@@ -19,7 +19,7 @@ Locale coverage for `title` and `description` is **skeleton only** — the fragm
 
 ## Sibling routing
 
-This skill is one of seven peers in the DTPR authoring studio. Route elsewhere when the ask is not about drafting, editing, or retiring one element:
+This skill is one of eight peers in the DTPR authoring studio. Route elsewhere when the ask is not about drafting, editing, or retiring one element:
 
 - **`dtpr-symbol-design`** — the user wants to design, redesign, or iterate on the SVG symbol itself rather than the element's YAML. This skill hands off to it for the icon step (see Phase 4); when a session is purely about the icon, route there directly.
 - **`dtpr-describe-system`** — the user wants to document a real AI system against the existing taxonomy. Do not draft new elements for systems that can already be described with today's elements.
@@ -27,8 +27,9 @@ This skill is one of seven peers in the DTPR authoring studio. Route elsewhere w
 - **`dtpr-datachain-structure`** — the user wants to critique or change the datachain-type shape itself (which categories exist, required vs optional, category-level retirement, the `manifest.locales` allow-list). Element-level edits that imply category-level change should hand off to this sibling.
 - **`dtpr-comprehension-audit`** — the user wants to grade existing content without proposing changes. This skill produces proposals; pure grading belongs to the sibling.
 - **`dtpr-translate`** — the user wants the non-English locale rows in the drafted skeleton filled in. This skill drafts only the English row and leaves placeholders for the rest; translation belongs to the sibling and reads the active locale list dynamically from `get_schema`.
+- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
-When a drafting session surfaces a gap that one of the six siblings should address — an element proposal that exposes category overlap, a retirement that implies the category itself should be retired, a session that pivots to icon refinement, a need to fill in non-English locales after the English is settled — name the sibling in the output and hand the user the next step.
+When a drafting session surfaces a gap that a sibling should address — an element proposal that exposes category overlap, a retirement that implies the category itself should be retired, a session that pivots to icon refinement, a need to fill in non-English locales after the English is settled — name the sibling in the output and hand the user the next step.
 
 ## Security framing
 
