@@ -1,0 +1,55 @@
+id: input_documents
+category_id: input_dataset
+title:
+  - locale: en
+    value: "Documents and text"
+  - locale: fr
+    value: "<placeholder - translator fills in>"
+  - locale: es
+    value: "<placeholder - translator fills in>"
+  - locale: pt
+    value: "<placeholder - translator fills in>"
+  - locale: fil
+    value: "<placeholder - translator fills in>"
+  - locale: km
+    value: "<placeholder - translator fills in>"
+  - locale: vi
+    value: "<placeholder - translator fills in>"
+  - locale: zh-Hans
+    value: "<placeholder - translator fills in>"
+  - locale: zh-Hant
+    value: "<placeholder - translator fills in>"
+  - locale: nl
+    value: "<placeholder - translator fills in>"
+  - locale: de
+    value: "<placeholder - translator fills in>"
+description:
+  - locale: en
+    value: >-
+      Written documents and text: notes, reports, forms, emails, web pages, and drafts, including
+      scans and photos of pages. The system takes in this writing to summarize, translate, search,
+      answer questions from, or draft from it. The writing may name, quote, or be written by
+      identifiable people even when the system is not identifying them. Examples: a report
+      summarized for a manager, an email translated into another language, a scanned letter read
+      for its contents.
+  - locale: fr
+    value: "<placeholder - translator fills in>"
+  - locale: es
+    value: "<placeholder - translator fills in>"
+  - locale: pt
+    value: "<placeholder - translator fills in>"
+  - locale: fil
+    value: "<placeholder - translator fills in>"
+  - locale: km
+    value: "<placeholder - translator fills in>"
+  - locale: vi
+    value: "<placeholder - translator fills in>"
+  - locale: zh-Hans
+    value: "<placeholder - translator fills in>"
+  - locale: zh-Hant
+    value: "<placeholder - translator fills in>"
+  - locale: nl
+    value: "<placeholder - translator fills in>"
+  - locale: de
+    value: "<placeholder - translator fills in>"
+symbol_id: document
