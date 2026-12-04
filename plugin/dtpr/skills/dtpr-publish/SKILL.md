@@ -53,6 +53,8 @@ Keep what `whoami` returns: the email, the Customer (or none), whether Staff are
 
 ### Phase 1 — Take the datachain and validate it
 
+If the ask is only to publish or unpublish a Technology that is already saved ("make the kiosk entry public"), there is no datachain to take: go to *Publishing a saved Technology* below.
+
 Use the datachain from the conversation, or read the file the user points at. It must be a thin `DatachainInstance`: if it carries a `schema_snapshot`, leave that out — Clarable resolves the datachain itself and stores what the DTPR API returns, never a snapshot a client sent.
 
 Run `validate_datachain`. Clarable validates again on its side whatever this returns, so this pass is to find problems while they are cheap to fix, not to earn trust.
@@ -81,7 +83,7 @@ Before the first write to an Inventory, say which Customer it goes to, by name: 
 Show the person what a reader will see, in plain text, not as JSON:
 
 - the title and the description;
-- the title of every element, grouped by category;
+- the title of every element, grouped by category, with the context chosen for it where its category has one (its `context_type_id`): whether data is identifiable or de-identified, whether a person or the system decides, whether an organization is the vendor or the deployer. The same element says something different under each, and the page prints it;
 - every free-text variable value, in full;
 - every contact action (email addresses, phone numbers, links);
 - the sources;
@@ -130,6 +132,18 @@ Say what happened and where it is.
 For Commons, give the address, and say that anyone with the link can read the page and reuse it under CC BY 4.0, that it is not listed anywhere, and how to take it down: ask this skill to delete it, or use the dashboard address `whoami` gave. Say how many pages can still be published today if it is few.
 
 For an Inventory, give the address of the Technology in the admin, say whether its page is a draft or published, and give the public address when it is published. Editing happens there or through this skill.
+
+## Publishing a saved Technology
+
+When a Technology is already in the Inventory and the person wants its page made public, or taken back to a draft, nothing is saved again, so Phases 1 and 4's create and update steps do not apply. After Phase 0:
+
+1. Find it with `list_technologies` and confirm which entry is meant. Never guess between two that look alike.
+2. Read it with `get_technology`. That is the datachain a reader will see; no file or pasted JSON is needed.
+3. Show what will become public, as in Phase 3, and name the Customer whose website it will appear on.
+4. Ask: "This will appear on **City of Long Beach**'s public website now. Publish it?" On a yes, call `set_technology_published`. If the Customer has no public website on Clarable, the server says so; relay it.
+5. Report the public address.
+
+Taking a page back to a draft needs no preview: say that it will leave the public website, ask, and call `set_technology_published` with the page unpublished.
 
 ## Listing and deleting Commons pages
 

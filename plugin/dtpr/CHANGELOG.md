@@ -14,7 +14,7 @@
 
 - **`dtpr-describe-system`** — the closing question offers to publish, routing to `dtpr-publish`. It does not publish itself.
 - **All seven existing `SKILL.md` files** — sibling routing names `dtpr-publish`.
-- **`evals/verify.mjs`** — the tool-name check also accepts `CLARABLE_TOOLS`, the names of Clarable's tools, which live in another repository. The same list is asserted by a request spec in `Helpful-Places/hp-app`, so a rename breaks a test on one side or the other. The `.mcp.json` check requires the `clarable` server to be `https` and to carry no `Authorization` header.
+- **`evals/verify.mjs`** — the tool-name check also accepts `CLARABLE_TOOLS`, the names of Clarable's tools, which live in another repository. `Helpful-Places/hp-app` holds the same list in a fixture its request spec asserts against the server. The two lists are kept identical by hand: nothing reads across the repositories, so renaming a tool means changing both. The `.mcp.json` check requires the `clarable` server to be `https` and to carry no `Authorization` header.
 - **`README.md`, both `marketplace.json` files** — seven skills become eight.
 - **`.claude-plugin/plugin.json`** — version bumped to 0.4.0.
 - **`.mcp.json`** — `User-Agent` header synced to `dtpr-claude-plugin/0.4.0`.

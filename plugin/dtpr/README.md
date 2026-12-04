@@ -79,7 +79,7 @@ Each schema-tier skill (`dtpr-datachain-structure`, `dtpr-category-audit`, `dtpr
 - **Clarable Commons** is free for anyone with an account. A datachain becomes an unlisted public page at `commons.clarable.com/d/<key>`, licensed CC BY 4.0. It can be deleted but not edited, and the skill says so, and what the licence means, before every publish.
 - **A Customer's Inventory** is for people who sign in as part of an organization that uses Clarable. The datachain is saved as a draft Technology; publishing it on the organization's website is a separate, separately confirmed step.
 
-Clarable validates and resolves every datachain against `api.dtpr.io` itself; it does not trust the skill's validation. The names of Clarable's tools are a contract between this repository and `Helpful-Places/hp-app`: `CLARABLE_TOOLS` in `evals/verify.mjs` and a request spec there hold the same list.
+Clarable validates and resolves every datachain against `api.dtpr.io` itself; it does not trust the skill's validation. The names of Clarable's tools are a contract between this repository and `Helpful-Places/hp-app`: `CLARABLE_TOOLS` in `evals/verify.mjs` and a fixture there (`apps/api/spec/fixtures/mcp/clarable_tools.json`) hold the same list, kept identical by hand. Renaming a tool means changing both.
 
 ## References
 

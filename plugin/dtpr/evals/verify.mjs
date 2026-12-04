@@ -81,11 +81,17 @@ const DESCRIPTION_LIMIT = 1024
 // `dtpr-publish` drives. That server lives in another repository
 // (Helpful-Places/hp-app), so its names cannot be read from source here.
 //
-// This list is a contract between the two repositories. hp-app holds the same
-// names in apps/api/spec/fixtures/mcp/clarable_tools.json, and its request
-// spec (spec/requests/mcp_spec.rb) asserts the server lists exactly those. A
-// rename has to be made in both places, or a test fails on one side or the
-// other. Keep the order: everyone signed in, then a Customer's Inventory.
+// This list is a contract between the two repositories, kept identical by
+// hand. hp-app holds the same names in
+// apps/api/spec/fixtures/mcp/clarable_tools.json, and its request spec
+// (spec/requests/mcp_spec.rb) asserts the server lists exactly those.
+//
+// What each side's test catches: here, a skill that names a tool this list
+// does not have; there, a server whose tools differ from its fixture. What
+// neither catches: a rename made in hp-app, fixture and all, with this list
+// left alone. Nothing reads across the two repositories, so a rename is one
+// piece of work with a change on each side. Keep the order: everyone signed
+// in, then a Customer's Inventory.
 const CLARABLE_TOOLS = [
   'whoami',
   'create_commons_page',
