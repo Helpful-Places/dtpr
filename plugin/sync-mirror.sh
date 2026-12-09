@@ -40,6 +40,14 @@ if [ "$mirror_tree" = "$source_tree" ]; then
   exit 0
 fi
 
+# The check below reads the whole history of plugin/dtpr. A shallow clone does
+# not have it, and would take a mirror that is merely old for one that was edited.
+if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+  echo "Stopped: this is a shallow clone, so the mirror's content cannot be checked against main's history." >&2
+  echo "Run \`git fetch --unshallow origin\` and try again. Nothing was pushed." >&2
+  exit 1
+fi
+
 # The mirror's content must be some earlier state of plugin/dtpr on the
 # source's history. If it is not, it was edited there, and stops being a mirror.
 known=0
