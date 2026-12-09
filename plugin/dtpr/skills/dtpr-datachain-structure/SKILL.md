@@ -21,13 +21,14 @@ If the user is asking about a single category's element collection, route to `dt
 
 ## Sibling routing
 
-This skill is one of six peers. Route elsewhere when the ask is not about meta-structure:
+This skill is one of eight peers. Route elsewhere when the ask is not about meta-structure:
 
 - **`dtpr-describe-system`** — the user wants a validated DatachainInstance for a specific system. Any "describe this system as a datachain" framing belongs there.
 - **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or gaps within that category.
 - **`dtpr-element-design`** — the user wants to draft, retire, or replace a single element (title, description, symbol direction, variables).
 - **`dtpr-comprehension-audit`** — the user wants to grade existing content against the comprehension rubric without proposing changes.
 - **`dtpr-translate`** — the user wants to fill in non-English locale rows on existing content under the locale allow-list this skill governs. Adding or removing a locale from `manifest.locales` is a meta-structure change and stays here; translating into the locales the manifest already declares belongs to the sibling.
+- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
 When a meta-structure proposal surfaces a downstream need — new elements, a category audit, deeper comprehension grading, or a translation pass after a locale is added — name the sibling in the closing Phase 6 handoff.
 

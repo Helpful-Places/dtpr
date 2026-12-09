@@ -18,8 +18,8 @@
  *      `prompt` strings. Each list must have at least one entry.
  *   3. Every MCP tool name that appears in a SKILL.md body still exists
  *      in the live MCP tool registry (read from api/src/mcp/tools.ts and
- *      api/src/mcp/tools/*.ts). Catches drift when tools are renamed or
- *      removed upstream.
+ *      api/src/mcp/tools/*.ts), or is one of Clarable's (CLARABLE_TOOLS,
+ *      below). Catches drift when tools are renamed or removed upstream.
  *   4. Research corpus entries match the YYYY-MM-DDThhmm-<slug>.md
  *      naming convention and carry required frontmatter with a closed
  *      `authority_tier` enum, ISO 8601 dates, and a non-empty
@@ -76,6 +76,33 @@ const INSTALL_DOC_PATH = join(REPO_ROOT, 'apps', 'web', 'content', 'docs', 'deve
 // Surfacing the cap here means a regression fails the offline conformance
 // check rather than bouncing at install time on someone's laptop.
 const DESCRIPTION_LIMIT = 1024
+
+// The tools of Clarable's MCP server (https://api.clarable.com/mcp), which
+// `dtpr-publish` drives. That server lives in another repository
+// (Helpful-Places/hp-app), so its names cannot be read from source here.
+//
+// This list is a contract between the two repositories, kept identical by
+// hand. hp-app holds the same names in
+// apps/api/spec/fixtures/mcp/clarable_tools.json, and its request spec
+// (spec/requests/mcp_spec.rb) asserts the server lists exactly those.
+//
+// What each side's test catches: here, a skill that names a tool this list
+// does not have; there, a server whose tools differ from its fixture. What
+// neither catches: a rename made in hp-app, fixture and all, with this list
+// left alone. Nothing reads across the two repositories, so a rename is one
+// piece of work with a change on each side. Keep the order: everyone signed
+// in, then a Customer's Inventory.
+const CLARABLE_TOOLS = [
+  'whoami',
+  'create_commons_page',
+  'list_commons_pages',
+  'delete_commons_page',
+  'list_technologies',
+  'get_technology',
+  'create_technology',
+  'update_technology',
+  'set_technology_published',
+]
 
 // Bumping is required when any of these paths change. CHANGELOG /
 // README / docs-only PRs are exempt — they describe work, they aren't
@@ -226,6 +253,16 @@ function verifyPluginVersionCoherence() {
       fail(
         `${MCP_CONFIG_PATH}: User-Agent header is ${JSON.stringify(ua)}, expected ${JSON.stringify(expectedUa)} to match plugin.json version.`,
       )
+    }
+    // The Clarable server signs people in with OAuth, started by the host
+    // from the server's 401. A static Authorization header would be sent in
+    // its place and stop the sign-in from ever starting; a non-https URL
+    // would send the token in the clear.
+    const clarable = mcp?.clarable
+    if (!clarable || clarable.type !== 'http' || !/^https:\/\/[^/]+\/mcp$/.test(clarable.url ?? '')) {
+      fail(`${MCP_CONFIG_PATH}: 'clarable' must be an http server with an https://…/mcp url, got ${JSON.stringify(clarable)}.`)
+    } else if (Object.keys(clarable.headers ?? {}).some((h) => h.toLowerCase() === 'authorization')) {
+      fail(`${MCP_CONFIG_PATH}: 'clarable' must not set an Authorization header; the host signs in with OAuth.`)
     }
   } catch (e) {
     fail(`${MCP_CONFIG_PATH}: cannot read or parse MCP config (${e.message}).`)
@@ -476,6 +513,10 @@ function verifyToolReferences(skills, toolNames) {
     'schema_version',
     'created_at',
     'generated_at',
+    // Arguments and fields of Clarable's tools named in `dtpr-publish` prose.
+    'accept_terms',
+    'updated_at',
+    'if_updated_at',
   ])
   for (const { path, body } of skills) {
     const backtickTokens = [...body.matchAll(/`([a-z_][a-z0-9_]*)`/g)].map((m) => m[1])
@@ -483,8 +524,9 @@ function verifyToolReferences(skills, toolNames) {
       if (knownNonTools.has(tok)) continue
       if (!tok.includes('_')) continue // single-word tokens (`ok`, `beta`) — likely not tool names
       if (toolNames.has(tok)) continue
+      if (CLARABLE_TOOLS.includes(tok)) continue
       fail(
-        `${path}: backticked token \`${tok}\` looks like an MCP tool name but is not registered in ${TOOLS_SRC}.`,
+        `${path}: backticked token \`${tok}\` looks like an MCP tool name but is not registered in ${TOOLS_SRC} and is not one of CLARABLE_TOOLS.`,
       )
     }
   }

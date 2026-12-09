@@ -24,13 +24,14 @@ Three working definitions drive the audit:
 
 ## Sibling routing
 
-This skill is one of six peers in the DTPR authoring studio. Route elsewhere when the scope does not match one category's element collection:
+This skill is one of eight peers in the DTPR authoring studio. Route elsewhere when the scope does not match one category's element collection:
 
 - **`dtpr-datachain-structure`** — the user wants to critique or change the datachain-type shape itself: which categories exist, required vs optional, a category-level retire-or-split proposal, the `manifest.locales` allow-list. If the audit here concludes the whole category should be retired or split, hand off there.
 - **`dtpr-element-design`** — the user wants to draft one specific new element's title, description, symbol direction, or variables. This skill flags gaps and proposes additions at a summary level; drafting the full element body belongs to the sibling.
 - **`dtpr-describe-system`** — the user wants to turn a described AI system into a validated datachain instance. "Describe X as a datachain" belongs there, even when the system lands mostly in one category.
 - **`dtpr-comprehension-audit`** — the user only wants to grade existing content against the comprehension rubric, with no schema edits. The inline Comprehension check this skill emits is first-pass; for a standalone deeper grade, route there.
 - **`dtpr-translate`** — the user wants to fill in non-English locale rows on the category's `name`/`description` or on the elements proposed in this audit. Translation is downstream of the audit's English-side decisions and reads the active locale list dynamically from `get_schema`.
+- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
 When the audit surfaces work that belongs to a sibling (a single gap that dominates the list, a category-level retirement, a comprehension-only follow-up, a translation pass after the English settles), name the sibling in the proposal's closing handoff.
 

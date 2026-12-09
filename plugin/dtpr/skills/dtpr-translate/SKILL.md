@@ -22,13 +22,14 @@ Translation here is **machine-drafted**. Model output is a starting point for hu
 
 ## Sibling routing
 
-This skill is one of six peers in the DTPR authoring studio. Route elsewhere when the ask is not about producing non-English text:
+This skill is one of eight peers in the DTPR authoring studio. Route elsewhere when the ask is not about producing non-English text:
 
 - **`dtpr-element-design`** — the user wants to draft, edit, or retire one element's English `title`/`description`/`symbol`/`variables`. This skill picks up after the English is settled and fills in the other locales.
 - **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or gaps. Translation is downstream of the category audit's proposed changes.
 - **`dtpr-datachain-structure`** — the user wants to critique or change the datachain-type shape itself (which categories exist, required vs optional, the `manifest.locales` allow-list itself). Adding or removing a locale is a meta-structure change, not a translation task.
 - **`dtpr-describe-system`** — the user wants a validated DatachainInstance for a specific AI system. This skill does not assemble datachains.
 - **`dtpr-comprehension-audit`** — the user wants to grade existing content (including prior translations) against the comprehension rubric without changing it.
+- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
 When a translation session surfaces work that belongs to a sibling — a category whose element bodies are all due for fresh translations, an English description that needs an `dtpr-element-design` pass before translation makes sense, a request to change which locales the schema supports — name the sibling in the closing handoff and stop translating.
 

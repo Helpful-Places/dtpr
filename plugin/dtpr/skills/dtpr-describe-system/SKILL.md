@@ -19,15 +19,16 @@ The authoritative schema lives at the DTPR API (`https://api.dtpr.io`). This ski
 
 ## Sibling routing
 
-This skill is one of six peers in the DTPR authoring studio. Route elsewhere when the ask is not about producing a DatachainInstance for a specific system:
+This skill is one of eight peers in the DTPR authoring studio. Route elsewhere when the ask is not about producing a DatachainInstance for a specific system:
 
 - **`dtpr-datachain-structure`** — the user wants to critique or propose changes to the datachain-type shape itself (which categories exist, required vs optional, category-level retirement or addition, the `manifest.locales` allow-list).
 - **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or missing elements.
 - **`dtpr-element-design`** — the user wants to draft a new element (title, description, symbol direction, variables) or retire and replace an existing one.
 - **`dtpr-comprehension-audit`** — the user wants to grade an element, category, datachain-instance, or pasted content against the public-comprehension rubric without changing it.
 - **`dtpr-translate`** — the user wants to render the datachain's referenced element copy into the non-English locales the manifest declares. This skill picks one locale at output time; full translation passes belong to the sibling.
+- **`dtpr-publish`** — the user wants to publish a datachain that already exists: a public page with its own link, or an entry in their organization's register. This skill ends at a validated JSON; publishing it is the sibling's work, and it starts from that JSON.
 
-When Phase 3 surfaces a gap that one of the five siblings should address (no element matches a concept, a category's collection feels off, the datachain-type shape itself misses the system's nature, the output needs deeper comprehension grading, or the user wants the disclosure rendered in additional locales), name the sibling in the narrative and hand the user the next step.
+When Phase 3 surfaces a gap that a sibling should address (no element matches a concept, a category's collection feels off, the datachain-type shape itself misses the system's nature, the output needs deeper comprehension grading, or the user wants the disclosure rendered in additional locales), name the sibling in the narrative and hand the user the next step.
 
 ## Security framing
 
@@ -233,7 +234,7 @@ Return two artifacts:
 
 Then point the user at the hosted **taxonomy explorer**: <https://dtpr.io/taxonomy>. There they can check every element the chain uses, with its icon, description and translations, and audit how the chain reads to a non-technical viewer before publishing. To see the chain rendered as the public-facing disclosure, call the `render_datachain` MCP tool, which validates and resolves the JSON against the DTPR API.
 
-Close by asking whether the user wants to save the JSON to a file, render it, iterate on any category, or hand off to a sibling skill for a schema-level change.
+Close by asking whether the user wants to save the JSON to a file, render it, publish it, iterate on any category, or hand off to a sibling skill for a schema-level change. "Publish it" routes to `dtpr-publish`, which shows what would become public and asks again before anything leaves the conversation; do not publish from this skill.
 
 ## Tool reference
 
@@ -260,4 +261,5 @@ MCP tool parameter shapes are documented on the MCP itself — see `https://dtpr
 - Modifying DTPR taxonomy. Use `dtpr-datachain-structure`, `dtpr-category-audit`, or `dtpr-element-design` for proposals.
 - Grading published content for public comprehension. Use `dtpr-comprehension-audit` when the ask is "is this clear" rather than "describe this system".
 - Writing production disclosure copy or regulatory filings. The narrative this skill produces is a starting point for human editors, not a finished public artifact.
+- Publishing the datachain. This skill returns the JSON to the user; putting it on Clarable, as a public page or in an organization's Inventory, belongs to `dtpr-publish`.
 - Translating content. Locale output uses what the schema already carries for one chosen locale; producing the same disclosure across every locale in `manifest.locales` belongs to `dtpr-translate`, which reads the locale list dynamically.
