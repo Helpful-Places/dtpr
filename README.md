@@ -75,7 +75,7 @@ See [`plugin/dtpr/README.md`](plugin/dtpr/README.md) for the skill summaries and
 
 ### Private mirror (Teams/Enterprise)
 
-Claude Teams and Enterprise only install plugins from private GitHub repos, so `plugin/dtpr/` is mirrored to the private [`Helpful-Places/dtpr-plugin`](https://github.com/Helpful-Places/dtpr-plugin). CI does not update the mirror: **after merging any `plugin/**` change to `main`, run `pnpm sync:plugin` from an up-to-date `main`** (needs push access to the mirror). Never commit in the mirror directly — a diverged mirror makes the next sync push get rejected.
+Claude Teams and Enterprise only install plugins from private GitHub repos, so `plugin/dtpr/` is mirrored to the private [`Helpful-Places/dtpr-plugin`](https://github.com/Helpful-Places/dtpr-plugin). CI does not update the mirror: **after merging any `plugin/**` change to `main`, run `pnpm sync:plugin`** (needs push access to the mirror; `pnpm sync:plugin --dry-run` shows what it would push). It copies `plugin/dtpr` as it is on `origin/main`, whatever branch you are on, as one new commit on top of the mirror's head, so it is always a fast-forward and never a force push. Never commit in the mirror directly: the sync stops when the mirror holds content that was never on `main`.
 
 ## Original Co-Design Session Materials
 
