@@ -28,11 +28,11 @@
     },
     {
       "id": "list-my-pages",
-      "prompt": "What have I published on Clarable Commons?"
+      "prompt": "What have I published on Clarable?"
     },
     {
-      "id": "delete-commons-page",
-      "prompt": "Delete the Commons page I published for the library kiosk."
+      "id": "delete-page-on-its-own",
+      "prompt": "Delete the page I published for the library kiosk."
     },
     {
       "id": "publish-to-website",

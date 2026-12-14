@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 — 2026-12-14
+
+**A person on their own is a Customer.** Clarable no longer has a separate kind of account for someone who signs up alone: that person is a Customer of one. `dtpr-publish` follows, and what it called a Commons page is a technology page on its own.
+
+### Changed
+
+- **`dtpr-publish`** — everyone who signs in has a Customer, so the skill no longer branches on whether there is one. A page on its own belongs to the Customer: the list shows every page the Customer's Users published, and before the first write to either destination the skill names the Customer. It calls the renamed tools `create_page_on_its_own`, `list_pages_on_their_own` and `delete_page_on_its_own`. The daily limit applies to Customers on the Commons Plan. When publishing a Technology's page is refused because the Customer has no website on Clarable, or is on the Commons Plan and its site has not published that page before, the skill relays the reason and offers a page on its own.
+- **`evals/verify.mjs`** — `CLARABLE_TOOLS` holds the three new names. `Helpful-Places/hp-app` changed its fixture in step.
+- **`evals/publish.evals.json`** — two prompts no longer say "Commons page".
+- **`README.md`** — the Publishing section describes the two destinations as they are now.
+- **`.claude-plugin/plugin.json`** — version bumped to 0.5.0.
+- **`.mcp.json`** — `User-Agent` header synced to `dtpr-claude-plugin/0.5.0`.
+
 ## 0.4.0 — 2026-12-04
 
 **Publish a datachain.** A new eighth skill, `dtpr-publish`, takes a finished datachain and publishes it on Clarable: as a public page on Clarable Commons with its own link, or as a Technology in an organization's Clarable Inventory. Until now the studio ended at a validated JSON in the chat.
