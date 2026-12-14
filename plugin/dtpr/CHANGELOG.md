@@ -2,11 +2,11 @@
 
 ## 0.5.0 — 2026-12-14
 
-**A person on their own is a Customer.** Clarable no longer has a separate kind of account for someone who signs up alone: that person is a Customer of one. `dtpr-publish` follows, and what it called a Commons page is a technology page on its own.
+**A person on their own is a Customer.** Clarable no longer has a separate kind of account for someone who signs up alone: that person is a Customer of one. `dtpr-publish` follows, and what it called a Commons page is a Disclosure.
 
 ### Changed
 
-- **`dtpr-publish`** — everyone who signs in has a Customer, so the skill no longer branches on whether there is one. A page on its own belongs to the Customer: the list shows every page the Customer's Users published, and before the first write to either destination the skill names the Customer. It calls the renamed tools `create_page_on_its_own`, `list_pages_on_their_own` and `delete_page_on_its_own`. The daily limit applies to Customers on the Commons Plan. When publishing a Technology's page is refused because the Customer has no website on Clarable, or is on the Commons Plan and its site has not published that page before, the skill relays the reason and offers a page on its own.
+- **`dtpr-publish`** — everyone who signs in has a Customer, so the skill no longer branches on whether there is one. A Disclosure belongs to the Customer: the list shows every page the Customer's Users published, and before the first write to either destination the skill names the Customer. It calls the renamed tools `create_disclosure`, `list_disclosures` and `delete_disclosure`. The daily limit applies to Customers on the Commons Plan. When publishing a Technology's page is refused because the Customer has no website on Clarable, or is on the Commons Plan and its site has not published that page before, the skill relays the reason and offers a Disclosure.
 - **`evals/verify.mjs`** — `CLARABLE_TOOLS` holds the three new names. `Helpful-Places/hp-app` changed its fixture in step.
 - **`evals/publish.evals.json`** — two prompts no longer say "Commons page".
 - **`README.md`** — the Publishing section describes the two destinations as they are now.

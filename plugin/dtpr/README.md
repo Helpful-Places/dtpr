@@ -68,7 +68,7 @@ The eight skills are peers — no runtime router. Users (and the description rou
 | `dtpr-symbol-design` | Symbol | Proposing or refining an SVG symbol for an element — three variants per round, local HTML preview, finalized markup. |
 | `dtpr-translate` | Locale | Filling in non-English locale rows on an element, category, or pasted English fragment, against the active manifest's locale allow-list. |
 | `dtpr-comprehension-audit` | Comprehension | Grading any DTPR content (an element, a category, a datachain-instance, or pasted markdown) against the public-comprehension rubric. |
-| `dtpr-publish` | Publishing | Publishing a finished datachain on Clarable: as a technology page on its own, a public page with its own link (CC BY 4.0, deletable, never edited), or as a Technology in the Customer's Clarable Inventory. Needs a Clarable sign-in. |
+| `dtpr-publish` | Publishing | Publishing a finished datachain on Clarable: as a Disclosure, a public page with its own link (CC BY 4.0, deletable, never edited), or as a Technology in the Customer's Clarable Inventory. Needs a Clarable sign-in. |
 
 Each schema-tier skill (`dtpr-datachain-structure`, `dtpr-category-audit`, `dtpr-element-design`) emits the `pnpm --filter ./api schema:new <type> <YYYY-MM-DD>-beta` command line as a handoff — the skill does not invoke it. Human edits YAML in the resulting beta directory, validates with `schema:validate`, opens a PR. `dtpr-element-design` hands off the SVG step to `dtpr-symbol-design`, which writes a local HTML preview but never into `api/schemas/<type>/<version>/symbols/` — the user saves the chosen variant themselves.
 
@@ -78,7 +78,7 @@ Each schema-tier skill (`dtpr-datachain-structure`, `dtpr-category-audit`, `dtpr
 
 Everyone who signs in to Clarable belongs to a Customer: an organization that uses Clarable, or a person on their own, who is a Customer of one.
 
-- **A technology page on its own** is open to every Customer. A datachain becomes an unlisted public page at `commons.clarable.com/d/<key>`, licensed CC BY 4.0, that belongs to the Customer. It can be deleted but not edited, and the skill says so, and what the licence means, before every publish.
+- **A Disclosure** is open to every Customer. A datachain becomes an unlisted public page at `commons.clarable.com/d/<key>`, licensed CC BY 4.0, that belongs to the Customer. It can be deleted but not edited, and the skill says so, and what the licence means, before every publish.
 - **The Customer's Inventory** takes the datachain as a draft Technology. Publishing it on the Customer's website, when it has one on Clarable, is a separate, separately confirmed step.
 
 Clarable validates and resolves every datachain against `api.dtpr.io` itself; it does not trust the skill's validation. The names of Clarable's tools are a contract between this repository and `Helpful-Places/hp-app`: `CLARABLE_TOOLS` in `evals/verify.mjs` and a fixture there (`apps/api/spec/fixtures/mcp/clarable_tools.json`) hold the same list, kept identical by hand. Renaming a tool means changing both.

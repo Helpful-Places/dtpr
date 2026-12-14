@@ -94,9 +94,9 @@ const DESCRIPTION_LIMIT = 1024
 // in, then a Customer's Inventory.
 const CLARABLE_TOOLS = [
   'whoami',
-  'create_page_on_its_own',
-  'list_pages_on_their_own',
-  'delete_page_on_its_own',
+  'create_disclosure',
+  'list_disclosures',
+  'delete_disclosure',
   'list_technologies',
   'get_technology',
   'create_technology',
