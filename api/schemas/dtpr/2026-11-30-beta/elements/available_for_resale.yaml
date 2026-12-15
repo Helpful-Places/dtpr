@@ -1,0 +1,49 @@
+id: available_for_resale
+category_id: access
+title:
+  - locale: en
+    value: Available for resale
+  - locale: fr
+    value: Disponible à la revente
+  - locale: es
+    value: Disponibles para reventa
+  - locale: pt
+    value: Disponíveis para revenda
+  - locale: fil
+    value: Maaaring ibentang muli
+  - locale: km
+    value: អាចលក់បន្តបាន
+  - locale: vi
+    value: Có thể bán lại
+  - locale: zh-Hans
+    value: 可转售
+  - locale: zh-Hant
+    value: 可轉售
+  - locale: nl
+    value: Beschikbaar voor doorverkoop
+  - locale: de
+    value: Weiterverkauf möglich
+description:
+  - locale: en
+    value: The data may be resold to other 3rd parties
+  - locale: fr
+    value: Les données peuvent être revendues à d'autres tiers.
+  - locale: es
+    value: Los datos pueden revenderse a otros terceros
+  - locale: pt
+    value: Os dados podem ser revendidos a terceiros
+  - locale: fil
+    value: Maaaring ibentang muli sa iba pang ikatlong partido ang data
+  - locale: km
+    value: ទិន្នន័យអាចត្រូវបានលក់បន្តទៅភាគីទីបី ផ្សេងទៀត។
+  - locale: vi
+    value: Dữ liệu có thể được bán lại cho các bên thứ ba khác
+  - locale: zh-Hans
+    value: 数据可能被转售给其他第三方。
+  - locale: zh-Hant
+    value: 資料可能轉售給其他第三方。
+  - locale: nl
+    value: De gegevens kunnen worden doorverkocht aan andere derden
+  - locale: de
+    value: Die Daten können an weitere Dritte weiterverkauft werden
+symbol_id: resale_cycle

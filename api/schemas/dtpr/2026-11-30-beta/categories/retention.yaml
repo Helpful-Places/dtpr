@@ -1,0 +1,125 @@
+id: retention
+name:
+  - locale: en
+    value: Data Retention
+  - locale: fr
+    value: Conservation des données
+  - locale: es
+    value: Conservación de datos
+  - locale: pt
+    value: Retenção de dados
+  - locale: fil
+    value: Pagpapanatili ng data
+  - locale: km
+    value: ការរក្សាទុកទិន្នន័យ
+  - locale: vi
+    value: Lưu giữ dữ liệu
+  - locale: zh-Hans
+    value: 数据保留
+  - locale: zh-Hant
+    value: 資料保留
+  - locale: nl
+    value: Bewaartermijn
+  - locale: de
+    value: Speicherdauer
+description:
+  - locale: en
+    value: How long the data this system collects or produces is kept.
+  - locale: fr
+    value: Combien de temps les données que ce système collecte ou produit sont conservées.
+  - locale: es
+    value: Cuánto tiempo se conservan los datos que recopila o produce este sistema.
+  - locale: pt
+    value: Por quanto tempo os dados que este sistema coleta ou produz são mantidos.
+  - locale: fil
+    value: Kung gaano katagal pinananatili ang data na kinokolekta o nililikha ng sistemang ito.
+  - locale: km
+    value: រយៈពេលដែលទិន្នន័យដែលប្រព័ន្ធនេះប្រមូល ឬបង្កើតត្រូវបានរក្សាទុក។
+  - locale: vi
+    value: Dữ liệu mà hệ thống này thu thập hoặc tạo ra được giữ trong bao lâu.
+  - locale: zh-Hans
+    value: 本系统收集或产生的数据保留多久。
+  - locale: zh-Hant
+    value: 這個系統收集或產生的資料會保存多久。
+  - locale: nl
+    value: Hoe lang de gegevens die dit systeem verzamelt of oplevert worden bewaard.
+  - locale: de
+    value: Wie lange die Daten, die dieses System erhebt oder erzeugt, aufbewahrt werden.
+prompt:
+  - locale: en
+    value: How long is the data kept?
+  - locale: fr
+    value: Combien de temps les données sont-elles conservées ?
+  - locale: es
+    value: ¿Cuánto tiempo se conservan los datos?
+  - locale: pt
+    value: Por quanto tempo os dados são mantidos?
+  - locale: fil
+    value: Gaano katagal pinananatili ang data?
+  - locale: km
+    value: តើទិន្នន័យត្រូវបានរក្សាទុករយៈពេលប៉ុន្មាន?
+  - locale: vi
+    value: Dữ liệu được giữ trong bao lâu?
+  - locale: zh-Hans
+    value: 数据保留多久？
+  - locale: zh-Hant
+    value: 資料會保存多久？
+  - locale: nl
+    value: Hoe lang worden de gegevens bewaard?
+  - locale: de
+    value: Wie lange werden die Daten aufbewahrt?
+required: false
+order: 13
+datachain_type: dtpr
+shape: rounded-square
+element_variables:
+  - id: additional_description
+    label:
+      - locale: en
+        value: Description
+      - locale: fr
+        value: Description
+      - locale: es
+        value: Descripción
+      - locale: pt
+        value: Descrição
+      - locale: fil
+        value: Paglalarawan
+      - locale: km
+        value: ការពណ៌នា
+      - locale: vi
+        value: Mô tả
+      - locale: zh-Hans
+        value: 描述
+      - locale: zh-Hant
+        value: 說明
+      - locale: nl
+        value: Beschrijving
+      - locale: de
+        value: Beschreibung
+    required: false
+  - id: duration
+    label:
+      - locale: en
+        value: Duration
+      - locale: fr
+        value: Durée
+      - locale: es
+        value: Duración
+      - locale: pt
+        value: Duração
+      - locale: fil
+        value: Tagal
+      - locale: km
+        value: រយៈពេល
+      - locale: vi
+        value: Thời hạn
+      - locale: zh-Hans
+        value: 期限
+      - locale: zh-Hant
+        value: 期間
+      - locale: nl
+        value: Duur
+      - locale: de
+        value: Dauer
+    required: true

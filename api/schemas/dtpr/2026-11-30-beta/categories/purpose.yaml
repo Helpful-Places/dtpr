@@ -1,0 +1,100 @@
+id: purpose
+name:
+  - locale: en
+    value: Purpose
+  - locale: fr
+    value: But
+  - locale: es
+    value: Propósito
+  - locale: pt
+    value: Finalidade
+  - locale: fil
+    value: Layunin
+  - locale: km
+    value: គោលបំណង
+  - locale: vi
+    value: Mục đích
+  - locale: zh-Hans
+    value: 目的
+  - locale: zh-Hant
+    value: 目的
+  - locale: nl
+    value: Doel
+  - locale: de
+    value: Zweck
+description:
+  - locale: en
+    value: Why this system exists — the outcome it’s designed to achieve.
+  - locale: fr
+    value: La raison d’être de ce système — le résultat qu’il vise à atteindre.
+  - locale: es
+    value: Por qué existe este sistema — el resultado que se busca lograr con él.
+  - locale: pt
+    value: Por que este sistema existe — o resultado que ele foi projetado para alcançar.
+  - locale: fil
+    value: Kung bakit may ganitong sistema — ang resultang idinisenyo nitong makamit.
+  - locale: km
+    value: មូលហេតុដែលប្រព័ន្ធនេះមាន — លទ្ធផលដែលវាត្រូវបានរចនាឡើងដើម្បីសម្រេចបាន។
+  - locale: vi
+    value: Vì sao hệ thống này tồn tại — kết quả mà nó được thiết kế để đạt được.
+  - locale: zh-Hans
+    value: 本系统为何存在——它旨在实现的结果。
+  - locale: zh-Hant
+    value: 這個系統存在的原因，也就是它設計要達成的成果。
+  - locale: nl
+    value: "Waarom dit systeem bestaat: het resultaat waarvoor het is ontworpen."
+  - locale: de
+    value: Warum es dieses System gibt – das Ziel, das es erreichen soll.
+prompt:
+  - locale: en
+    value: What is the purpose of this system?
+  - locale: fr
+    value: Quel est le but de ce système ?
+  - locale: es
+    value: ¿Cuál es el propósito de este sistema?
+  - locale: pt
+    value: Qual é a finalidade deste sistema?
+  - locale: fil
+    value: Ano ang layunin ng sistemang ito?
+  - locale: km
+    value: តើប្រព័ន្ធនេះមានគោលបំណងអ្វី?
+  - locale: vi
+    value: Mục đích của hệ thống này là gì?
+  - locale: zh-Hans
+    value: 本系统的目的是什么？
+  - locale: zh-Hant
+    value: 這個系統的目的是什麼？
+  - locale: nl
+    value: Wat is het doel van dit systeem?
+  - locale: de
+    value: Welchen Zweck hat dieses System?
+required: true
+order: 1
+datachain_type: dtpr
+shape: hexagon
+element_variables:
+  - id: additional_description
+    label:
+      - locale: en
+        value: Description
+      - locale: fr
+        value: Description
+      - locale: es
+        value: Descripción
+      - locale: pt
+        value: Descrição
+      - locale: fil
+        value: Paglalarawan
+      - locale: km
+        value: ការពណ៌នា
+      - locale: vi
+        value: Mô tả
+      - locale: zh-Hans
+        value: 描述
+      - locale: zh-Hant
+        value: 說明
+      - locale: nl
+        value: Beschrijving
+      - locale: de
+        value: Beschreibung
+    required: false

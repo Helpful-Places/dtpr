@@ -1,0 +1,125 @@
+id: storage
+name:
+  - locale: en
+    value: Data Storage
+  - locale: fr
+    value: Stockage des données
+  - locale: es
+    value: Almacenamiento de datos
+  - locale: pt
+    value: Armazenamento de dados
+  - locale: fil
+    value: Pag-iimbak ng data
+  - locale: km
+    value: ការផ្ទុកទិន្នន័យ
+  - locale: vi
+    value: Lưu trữ dữ liệu
+  - locale: zh-Hans
+    value: 数据存储
+  - locale: zh-Hant
+    value: 資料儲存
+  - locale: nl
+    value: Opslag van gegevens
+  - locale: de
+    value: Datenspeicherung
+description:
+  - locale: en
+    value: Where the data this system collects or produces is kept.
+  - locale: fr
+    value: Où sont conservées les données que ce système collecte ou produit.
+  - locale: es
+    value: Dónde se guardan los datos que recopila o produce este sistema.
+  - locale: pt
+    value: Onde os dados que este sistema coleta ou produz são mantidos.
+  - locale: fil
+    value: Kung saan iniimbak ang data na kinokolekta o nililikha ng sistemang ito.
+  - locale: km
+    value: ទីកន្លែងដែលទិន្នន័យដែលប្រព័ន្ធនេះប្រមូល ឬបង្កើតត្រូវបានរក្សាទុក។
+  - locale: vi
+    value: Dữ liệu mà hệ thống này thu thập hoặc tạo ra được giữ ở đâu.
+  - locale: zh-Hans
+    value: 本系统收集或产生的数据存放在哪里。
+  - locale: zh-Hant
+    value: 這個系統收集或產生的資料保存在哪裡。
+  - locale: nl
+    value: Waar de gegevens die dit systeem verzamelt of oplevert worden bewaard.
+  - locale: de
+    value: Wo die Daten, die dieses System erhebt oder erzeugt, aufbewahrt werden.
+prompt:
+  - locale: en
+    value: Where is the data stored?
+  - locale: fr
+    value: Où sont stockées les données ?
+  - locale: es
+    value: ¿Dónde se almacenan los datos?
+  - locale: pt
+    value: Onde os dados são armazenados?
+  - locale: fil
+    value: Saan nakaimbak ang data?
+  - locale: km
+    value: តើទិន្នន័យត្រូវបានផ្ទុកនៅឯណា?
+  - locale: vi
+    value: Dữ liệu được lưu trữ ở đâu?
+  - locale: zh-Hans
+    value: 数据存储在哪里？
+  - locale: zh-Hant
+    value: 資料儲存在哪裡？
+  - locale: nl
+    value: Waar worden de gegevens opgeslagen?
+  - locale: de
+    value: Wo werden die Daten gespeichert?
+required: false
+order: 14
+datachain_type: dtpr
+shape: rounded-square
+element_variables:
+  - id: additional_description
+    label:
+      - locale: en
+        value: Description
+      - locale: fr
+        value: Description
+      - locale: es
+        value: Descripción
+      - locale: pt
+        value: Descrição
+      - locale: fil
+        value: Paglalarawan
+      - locale: km
+        value: ការពណ៌នា
+      - locale: vi
+        value: Mô tả
+      - locale: zh-Hans
+        value: 描述
+      - locale: zh-Hant
+        value: 說明
+      - locale: nl
+        value: Beschrijving
+      - locale: de
+        value: Beschreibung
+    required: false
+  - id: duration
+    label:
+      - locale: en
+        value: Duration
+      - locale: fr
+        value: Durée
+      - locale: es
+        value: Duración
+      - locale: pt
+        value: Duração
+      - locale: fil
+        value: Tagal
+      - locale: km
+        value: រយៈពេល
+      - locale: vi
+        value: Thời hạn
+      - locale: zh-Hans
+        value: 期限
+      - locale: zh-Hant
+        value: 期間
+      - locale: nl
+        value: Duur
+      - locale: de
+        value: Dauer
+    required: true

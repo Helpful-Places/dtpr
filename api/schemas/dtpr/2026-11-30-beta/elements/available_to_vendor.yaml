@@ -1,0 +1,49 @@
+id: available_to_vendor
+category_id: access
+title:
+  - locale: en
+    value: Available to vendor
+  - locale: fr
+    value: Disponible pour le vendeur
+  - locale: es
+    value: Disponibles para el proveedor
+  - locale: pt
+    value: Disponíveis para o fornecedor
+  - locale: fil
+    value: Maa-access ng supplier
+  - locale: km
+    value: អ្នកផ្គត់ផ្គង់អាចចូលប្រើបាន
+  - locale: vi
+    value: Nhà cung cấp có thể truy cập
+  - locale: zh-Hans
+    value: 供应商可获取
+  - locale: zh-Hant
+    value: 供應商可取得
+  - locale: nl
+    value: Beschikbaar voor de leverancier
+  - locale: de
+    value: Für den Anbieter zugänglich
+description:
+  - locale: en
+    value: Data is available to the vendor that builds or supplies the technology
+  - locale: fr
+    value: Les données sont disponibles pour le fournisseur qui construit ou fournit la technologie
+  - locale: es
+    value: Los datos están disponibles para el proveedor que desarrolla o suministra la tecnología
+  - locale: pt
+    value: Os dados estão disponíveis para o fornecedor que desenvolve ou fornece a tecnologia
+  - locale: fil
+    value: Maa-access ang data ng vendor na bumubuo o nagsusuplay ng teknolohiya
+  - locale: km
+    value: អ្នកផ្គត់ផ្គង់ដែលបង្កើត ឬផ្គត់ផ្គង់បច្ចេកវិទ្យាអាចចូលប្រើទិន្នន័យបាន។
+  - locale: vi
+    value: Nhà cung cấp xây dựng hoặc cung cấp công nghệ có thể truy cập dữ liệu
+  - locale: zh-Hans
+    value: 构建或供应该技术的供应商可以获取数据。
+  - locale: zh-Hant
+    value: 建置或供應這項技術的供應商可取得資料。
+  - locale: nl
+    value: Gegevens zijn beschikbaar voor de leverancier die de technologie bouwt of levert
+  - locale: de
+    value: Die Daten sind für den Anbieter zugänglich, der die Technologie entwickelt oder liefert
+symbol_id: available

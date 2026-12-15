@@ -1,0 +1,49 @@
+id: organization
+category_id: accountable
+title:
+  - locale: en
+    value: Organization
+  - locale: fr
+    value: Organisation
+  - locale: es
+    value: Organización
+  - locale: pt
+    value: Organização
+  - locale: fil
+    value: Organisasyon
+  - locale: km
+    value: អង្គភាព
+  - locale: vi
+    value: Tổ chức
+  - locale: zh-Hans
+    value: 组织
+  - locale: zh-Hant
+    value: 組織
+  - locale: nl
+    value: Organisatie
+  - locale: de
+    value: Organisation
+description:
+  - locale: en
+    value: The entity that is responsible and accountable for this system
+  - locale: fr
+    value: L'entité qui est responsable et redevable de ce système
+  - locale: es
+    value: La entidad responsable de este sistema y que rinde cuentas por él
+  - locale: pt
+    value: A entidade responsável por este sistema e que responde por ele
+  - locale: fil
+    value: Ang entidad na responsable at may pananagutan sa sistemang ito
+  - locale: km
+    value: អង្គភាពដែលទទួលបន្ទុក និងទទួលខុសត្រូវចំពោះប្រព័ន្ធនេះ។
+  - locale: vi
+    value: Đơn vị có trách nhiệm và phải chịu trách nhiệm giải trình về hệ thống này
+  - locale: zh-Hans
+    value: 对本系统负责并承担责任的实体。
+  - locale: zh-Hant
+    value: 對這個系統負責並承擔責任的實體。
+  - locale: nl
+    value: De partij die verantwoordelijk en aanspreekbaar is voor dit systeem
+  - locale: de
+    value: Die Stelle, die für dieses System verantwortlich und rechenschaftspflichtig ist
+symbol_id: building
