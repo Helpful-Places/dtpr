@@ -34,9 +34,20 @@ import {
 
 export const PROTOCOL_VERSION = '2025-06-18'
 
+// `title` and `icons` are what a client can show for this server. Icons are
+// in the 2025-11-25 spec; clients on 2025-06-18 ignore the field. They are
+// dtpr.io's own favicon and app icon, which load without credentials, as the
+// spec requires. The SVG switches to white on dark through
+// `prefers-color-scheme`, so it carries no `theme`.
 export const SERVER_INFO = {
   name: 'dtpr-api',
+  title: 'DTPR',
   version: '0.2.0',
+  icons: [
+    { src: 'https://dtpr.io/favicon.svg', mimeType: 'image/svg+xml', sizes: ['any'] },
+    { src: 'https://dtpr.io/icon-512.png', mimeType: 'image/png', sizes: ['512x512'] },
+    { src: 'https://dtpr.io/icon-192.png', mimeType: 'image/png', sizes: ['192x192'] },
+  ],
 }
 
 export const SERVER_CAPABILITIES = {

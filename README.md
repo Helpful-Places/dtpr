@@ -76,9 +76,9 @@ Install `dtpr` with:
 
 Maintainers install `dtpr-studio` from a clone: `/plugin marketplace add ./`, then `/plugin install dtpr-studio`. `dtpr-comprehension-audit` and the rubric ship in both; their source is `plugin/dtpr-studio/`, and `pnpm sync:skills` copies them into `plugin/dtpr/`. `pnpm test:plugin` checks both plugins. See each plugin's README for the skill summaries and troubleshooting notes.
 
-### Private mirror (Teams/Enterprise)
+### Private mirror (Team/Enterprise)
 
-Claude Teams and Enterprise only install plugins from private GitHub repos, so `plugin/dtpr/` (not `dtpr-studio`) is mirrored to the private [`Helpful-Places/dtpr-plugin`](https://github.com/Helpful-Places/dtpr-plugin). CI does not update the mirror: **after merging any `plugin/dtpr/**` change to `main`, run `pnpm sync:plugin`** (needs push access to the mirror; `pnpm sync:plugin --dry-run` shows what it would push). It copies `plugin/dtpr` as it is on `origin/main`, whatever branch you are on, as one new commit on top of the mirror's head, so it is always a fast-forward and never a force push. Never commit in the mirror directly: the sync stops when the mirror holds content that was never on `main`.
+Organizations on Claude Team and Enterprise sync plugins through claude.ai, which only syncs a marketplace from a private or internal repository. So both plugins are mirrored to the private [`Helpful-Places/dtpr-plugin`](https://github.com/Helpful-Places/dtpr-plugin), at the same paths as here: `.claude-plugin/marketplace.json`, `plugin/dtpr/`, `plugin/dtpr-studio/`, `LICENSE`, and `plugin/mirror-README.md` as its `README.md`. CI does not update the mirror: **after merging any change to those paths on `main`, run `pnpm sync:plugin`** (needs push access to the mirror; `pnpm sync:plugin --dry-run` shows what it would push). It copies them as they are on `origin/main`, whatever branch you are on, as one new commit on top of the mirror's head, so it is always a fast-forward and never a force push. Never commit in the mirror directly: the sync stops when the mirror holds content that was never on `main`.
 
 ## Original Co-Design Session Materials
 

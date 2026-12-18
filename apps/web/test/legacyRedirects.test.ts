@@ -112,6 +112,17 @@ test('skill downloads and pages from before the plugin split', () => {
   assert.equal(to('https://dtpr.io/skills/0.5.0/dtpr-comprehension-audit.skill'), '/skills/dtpr/1.0.0/dtpr-comprehension-audit.skill')
   assert.equal(to('https://dtpr.io/skills/0.5.0/dtpr-element-design.skill'), '/skills/dtpr-studio/1.0.0/dtpr-element-design.skill')
   assert.equal(go('https://dtpr.io/skills/dtpr/1.0.0/dtpr-skills.zip'), null)
+  // An earlier plugin version goes to the current build, temporarily.
+  assert.equal(to('https://dtpr.io/skills/dtpr/0.9.0/dtpr-skills.zip'), '/skills/dtpr/1.0.0/dtpr-skills.zip')
+  assert.equal(go('https://dtpr.io/skills/dtpr/0.9.0/dtpr-skills.zip')?.status, 302)
+  assert.equal(to('https://dtpr.io/skills/dtpr/0.9.0/dtpr-draft-datachain.skill'), '/skills/dtpr/1.0.0/dtpr-draft-datachain.skill')
+  assert.equal(to('https://dtpr.io/skills/dtpr-studio/0.9.0/dtpr-studio-skills.zip'), '/skills/dtpr-studio/1.0.0/dtpr-studio-skills.zip')
+  assert.equal(to('https://dtpr.io/skills/dtpr-studio/0.9.0/dtpr-translate.skill'), '/skills/dtpr-studio/1.0.0/dtpr-translate.skill')
+  assert.equal(go('https://dtpr.io/skills/0.5.0/dtpr-skills.zip')?.status, 302)
+  // A versioned download stays in its plugin, even for a skill both ship.
+  assert.equal(to('https://dtpr.io/skills/dtpr-studio/0.9.0/dtpr-triage-suggestions.skill'), '/skills/dtpr-studio/1.0.0/dtpr-triage-suggestions.skill')
+  assert.equal(to('https://dtpr.io/skills/dtpr-studio/0.9.0/dtpr-comprehension-audit.skill'), '/skills/dtpr-studio/1.0.0/dtpr-comprehension-audit.skill')
+  assert.equal(to('https://dtpr.io/skills/dtpr/0.9.0/dtpr-comprehension-audit.skill'), '/skills/dtpr/1.0.0/dtpr-comprehension-audit.skill')
   assert.equal(go('https://dtpr.io/skills/manifest.json'), null)
   assert.equal(to('https://dtpr.io/docs/developers/agent-skills/skills/describe-system'), '/docs/developers/agent-skills/skills/draft-datachain')
 })

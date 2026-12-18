@@ -13,7 +13,7 @@ People deploying DTPR (describing a system as a datachain and publishing it) wan
 /plugin install dtpr-studio
 ```
 
-Install `dtpr` from the same marketplace as well if you want to draft and publish datachains in the same session. There is no private mirror of this plugin.
+Install `dtpr` from the same marketplace as well if you want to draft and publish datachains in the same session. Organizations on Claude Team or Enterprise can sync both plugins from the private mirror, [`Helpful-Places/dtpr-plugin`](https://github.com/Helpful-Places/dtpr-plugin); the skills still expect a clone of `Helpful-Places/dtpr` to work in.
 
 ## Skills
 
@@ -37,7 +37,7 @@ Elements are added incrementally. `dtpr-element-design` lands an added or copy-e
 
 ## References
 
-Read-only content the skills depend on, cited from skill bodies as `references/<slug>.md` (relative to the plugin root):
+Read-only content the skills depend on, cited from skill bodies as `references/<slug>.md`. This folder is the source; `pnpm sync:skills` copies each file into the `references/` folder of every skill that cites it, in both plugins, so the path resolves from the skill's own folder and a skill installed on its own still has it:
 
 - `references/comprehension-rubric.md` — the qualitative rubric `dtpr-comprehension-audit` applies and the three schema-tier skills inline. Seven checklist items (audience fit, plain-language, symbol legibility, ambiguity flags, locale coverage, variable-substitution clarity, overlap and distinctness) plus a holistic overall verdict.
 - `references/comprehension-block-template.md` — the exact output shape of the inlined **Comprehension check** block, with a `Rubric version:` trailer. Copy verbatim; keep the bullets in order.

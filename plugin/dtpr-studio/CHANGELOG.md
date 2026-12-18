@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — 2026-12-18
+
+### Changed
+
+- **Each skill carries the reference files it cites.** `dtpr-comprehension-audit`, `dtpr-datachain-structure`, `dtpr-category-audit`, `dtpr-element-design` and `dtpr-translate` read `references/comprehension-rubric.md` and `references/comprehension-block-template.md`; each now has a copy in its own `references/` folder, so the path resolves from the skill when it is installed on its own. `plugin/dtpr-studio/references/` stays the source: edit there, then run `pnpm sync:skills`.
+
 ## 1.1.0 — 2026-12-18
 
 **A plugin for maintainers of DTPR.** `dtpr-studio` holds the skills that change DTPR itself. They were in the `dtpr` plugin until 0.5.0 (see `plugin/dtpr/CHANGELOG.md` for their history); `dtpr` is now for people deploying DTPR. Its first version is 1.1.0, released with `dtpr` 1.1.0.

@@ -29,13 +29,15 @@ export interface SkillsVersions {
 
 export interface LegacyRedirect {
   location: string
-  status: 301 | 308
+  status: 301 | 302 | 308
   // Set for API and icon URLs, which other sites fetch cross-origin. The
   // browser checks CORS on the redirect response, not just the final one.
   cors?: boolean
 }
 
-type Target = { path: string, query?: Record<string, string> } | { url: string, cors: true }
+// `temporary` targets move (the current plugin version changes with every
+// release), so they get a 302 that browsers and caches don't keep.
+type Target = { path: string, query?: Record<string, string>, temporary?: true } | { url: string, cors: true }
 
 const ALIAS_HOSTS = new Set(['dtpr.io', 'www.dtpr.io', 'dev.dtpr.io'])
 const DTPR_AI_HOSTS = new Set(['dtpr.ai', 'www.dtpr.ai'])
@@ -66,7 +68,7 @@ export function resolveLegacyRedirect(req: LegacyRequest): LegacyRedirect | null
   const query = target.query ? new URLSearchParams(target.query).toString() : ''
   const search = keepSearch ? req.search : query ? `?${query}` : ''
   const offsite = alias || DTPR_AI_HOSTS.has(host) || host === DOCS_HOST
-  return { location: `${offsite ? CANONICAL_ORIGIN : ''}${target.path}${search}`, status: 301 }
+  return { location: `${offsite ? CANONICAL_ORIGIN : ''}${target.path}${search}`, status: target.temporary ? 302 : 301 }
 }
 
 // app/ prefixed every page but English with its locale. The taxonomy pages
@@ -111,9 +113,22 @@ function skillDownload(file: string, versions: SkillsVersions): Target {
   if (skill) {
     const name = RENAMED_SKILLS[skill] ?? skill
     const plugin = STUDIO_SKILLS.has(name) ? 'dtpr-studio' : 'dtpr'
-    return { path: `/skills/${plugin}/${versions[plugin]}/${name}.skill` }
+    return { path: `/skills/${plugin}/${versions[plugin]}/${name}.skill`, temporary: true }
   }
-  return { path: `/skills/dtpr/${versions.dtpr}/${file}` }
+  return { path: `/skills/dtpr/${versions.dtpr}/${file}`, temporary: true }
+}
+
+// Only the current version of each plugin is built, so a download from an
+// earlier one, /skills/<plugin>/<version>/<file>, goes to the current build.
+function versionedSkillDownload(path: string, versions: SkillsVersions): Target | null {
+  const m = path.match(/^\/skills\/(dtpr|dtpr-studio)\/(\d+\.\d+\.\d+)\/([^/]+)$/)
+  if (!m) return null
+  const plugin = m[1] as keyof SkillsVersions
+  if (m[2] === versions[plugin]) return null
+  // Same plugin: since the split, the plugin in the path is the right one.
+  const skill = m[3]!.match(/^(dtpr-[a-z-]+)\.skill$/)?.[1]
+  const file = skill ? `${RENAMED_SKILLS[skill] ?? skill}.skill` : m[3]!
+  return { path: `/skills/${plugin}/${versions[plugin]}/${file}`, temporary: true }
 }
 
 // Docs pages renamed on this site.
@@ -124,6 +139,8 @@ const RENAMED_PAGES: Record<string, string> = {
 function fromOldApp(path: string, req: LegacyRequest): Target | null {
   const download = path.match(/^\/skills\/\d+\.\d+\.\d+\/([^/]+)$/)
   if (download) return skillDownload(download[1]!, req.skillsVersions)
+  const versioned = versionedSkillDownload(path, req.skillsVersions)
+  if (versioned) return versioned
   if (RENAMED_PAGES[path]) return { path: RENAMED_PAGES[path] }
 
   const api = path.match(/^\/api\/dtpr\/(v0|v1)(\/.*)?$/)

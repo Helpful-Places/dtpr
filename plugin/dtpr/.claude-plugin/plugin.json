@@ -1,7 +1,7 @@
 {
   "name": "dtpr",
   "description": "Digital Trust for Places and Routines — for people deploying DTPR. Draft a validated DTPR datachain describing an AI system, in one or more locales; grade it for public comprehension; publish it on Clarable; and suggest an element DTPR is missing to its maintainers. Wraps the remote MCP at api.dtpr.io/mcp; publishing uses Clarable's at api.clarable.com/mcp. Maintainers working on DTPR itself install dtpr-studio.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": {
     "name": "Helpful Places",
     "url": "https://helpfulplaces.com"
