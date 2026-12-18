@@ -18,6 +18,7 @@
     "test:figma-plugin": "pnpm --filter ./figma-plugin test",
     "test:plugin": "node plugin/verify.mjs",
     "sync:skills": "node plugin/sync-shared.mjs",
+    "test:proposals": "node proposals/verify.mjs",
     "types:api": "pnpm --filter ./api types",
     "build:ui": "pnpm --filter @dtpr/ui build",
     "test:ui": "pnpm --filter @dtpr/ui test",

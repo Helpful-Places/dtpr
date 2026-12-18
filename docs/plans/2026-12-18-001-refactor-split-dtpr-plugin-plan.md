@@ -127,6 +127,8 @@ submitted_via: dtpr-suggest-element/1.0.0
 
 **PR title and body.** The Discussion workflow copies both, so they are written for a public reader: the title is `Suggest element: <title_en> (<category_id>)`, and the body says, in plain language, what concept is missing, the kind of system it came up in, why the closest existing elements fall short, and a link to the proposal file. Nothing goes in the body that wasn't shown at the preview.
 
+**As built (PR B).** The PR is opened without a label: `gh pr create --label` fails for someone without triage rights on the repository, so PR C labels suggestion PRs in a workflow instead. The fallback without `gh` is GitHub's new-file page (`/new/main/proposals/elements?filename=…&value=…`), which forks for a person who cannot push and leads to a PR. `proposals/verify.mjs` (`pnpm test:proposals`) runs in the plugin conformance workflow, which now also triggers on `proposals/**` and `api/schemas/**`. Merging a suggestion PR means "considered": it joins the backlog; `proposals/README.md` has the lifecycle. `dtpr` 1.1.0; `dtpr-studio` 1.0.1 for the comprehension-audit wording.
+
 **Evals.** `suggest-element.evals.json` covers: a real gap leads to a PR; an existing element fits, so no PR; a confidential vendor doc means quotes are stripped and names generalized; there's no `gh`, so the skill falls back to a URL; the person says no at preview, so nothing is sent.
 
 ### Phase 4 — Maintainer intake (optional, can follow later)

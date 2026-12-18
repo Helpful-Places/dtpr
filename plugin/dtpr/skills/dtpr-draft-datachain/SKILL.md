@@ -19,12 +19,13 @@ The authoritative schema lives at the DTPR API (`https://api.dtpr.io`). This ski
 
 ## Sibling routing
 
-This skill is one of three in the `dtpr` plugin, which is for people deploying DTPR. Route elsewhere when the ask is not about producing a DatachainInstance for a specific system:
+This skill is one of four in the `dtpr` plugin, which is for people deploying DTPR. Route elsewhere when the ask is not about producing a DatachainInstance for a specific system:
 
 - **`dtpr-comprehension-audit`** — the user wants to grade a datachain-instance, an element, or pasted content against the public-comprehension rubric without changing it.
+- **`dtpr-suggest-element`** — the user wants to send a missing element to the DTPR maintainers, as a pull request with a small proposal file.
 - **`dtpr-publish`** — the user wants to publish a datachain that already exists: a public page with its own link, or an entry in their organization's register. This skill ends at a validated JSON; publishing it is the sibling's work, and it starts from that JSON.
 
-Changing DTPR itself (its categories, elements, symbols, or the translations of element copy) is maintainer work, done in a clone of the DTPR repository with the `dtpr-studio` plugin. When Phase 3 surfaces a gap — no element matches a concept, a category's collection feels off, the datachain-type shape misses the system's nature, or element copy is missing in a locale the user wants — say so plainly in the narrative, name the concept, and tell the user the gap can be raised with the DTPR maintainers. Do not draft schema changes from this skill.
+Changing DTPR itself (its categories, elements, symbols, or the translations of element copy) is maintainer work, done in a clone of the DTPR repository with the `dtpr-studio` plugin. When Phase 3 surfaces a gap — no element matches a concept, a category's collection feels off, the datachain-type shape misses the system's nature, or element copy is missing in a locale the user wants — say so plainly in the narrative and name the concept. For a missing element, offer `dtpr-suggest-element`, which sends it to the DTPR maintainers as a reviewable suggestion; for the other gaps, tell the user they can be raised with the maintainers in a Discussion on the repository. Do not draft schema changes from this skill.
 
 ## Security framing
 
@@ -110,7 +111,7 @@ For each category in the datachain-type's required set, search the element pool:
 | `list_elements` with `query` | Free-text BM25 search when the user's system doesn't map obviously to one category (e.g. "biometric", "third-party processor", "appeal process"). |
 | `get_elements` (bulk) | Once you have a short list of candidate IDs, fetch the full bodies in one call instead of N point reads. |
 
-**Do not invent element IDs in the default flow.** Only use IDs that appeared in a `list_elements` or `get_elements` response. If no element matches a required category, say so in the narrative, name the missing concept, and note it as a gap for the DTPR maintainers (see Sibling routing). The opt-in branch in Phase 4 covers the case where the user explicitly asks the skill to propose new elements inline.
+**Do not invent element IDs in the default flow.** Only use IDs that appeared in a `list_elements` or `get_elements` response. If no element matches a required category, say so in the narrative, name the missing concept, and offer `dtpr-suggest-element` to send it to the DTPR maintainers (see Sibling routing). The opt-in branch in Phase 4 covers the case where the user explicitly asks the skill to propose new elements inline.
 
 **Enumerate `element_context` discriminators.** As you walk the category list from `get_schema`, note every category whose `element_context` is non-null. Each such category requires every instance element placed under it to carry a `context_type_id` chosen from `element_context.values[].id`. This is a structural axis, not optional decoration — without it the disclosure can't say *which* role / autonomy / sensitivity applies to the placement. In the current `ai@2026-05-06-beta` schema these are:
 
@@ -194,7 +195,7 @@ Every row you translate is machine-translated. List those rows in the narrative 
 - Set `schema_snapshot` to the pinned schema slice (via `resolve_datachain` first if available, otherwise assemble from `get_schema`+`list_elements` results).
 - Emit a `ResolvedDatachainInstance` instead of a thin `DatachainInstance`. R14 requires `authoring_provenance.kind === 'ai_generated'` when `suggested_elements` is non-empty — your default-on provenance already satisfies this.
 
-The default flow does **not** populate `suggested_elements`. If Phase 3 finds no element matching a required category and the user has not opted in, the correct move is to name the gap in the narrative — not silent invention.
+The default flow does **not** populate `suggested_elements`. If Phase 3 finds no element matching a required category and the user has not opted in, the correct move is to name the gap in the narrative and offer `dtpr-suggest-element` — not silent invention. A `suggested_elements` entry the user wants in DTPR itself is also input for `dtpr-suggest-element`.
 
 ### Phase 5 — Validate and iterate
 
@@ -225,7 +226,7 @@ Return two artifacts:
 
 Then point the user at the hosted **taxonomy explorer**: <https://dtpr.io/taxonomy>. There they can check every element the chain uses, with its icon, description and translations, and audit how the chain reads to a non-technical viewer before publishing. To see the chain rendered as the public-facing disclosure, call the `render_datachain` MCP tool, which validates and resolves the JSON against the DTPR API.
 
-Close by asking whether the user wants to save the JSON to a file, render it, add a locale, grade it for comprehension, publish it, or iterate on any category. "Publish it" routes to `dtpr-publish`, which shows what would become public and asks again before anything leaves the conversation; do not publish from this skill.
+Close by asking whether the user wants to save the JSON to a file, render it, add a locale, grade it for comprehension, publish it, suggest a missing element, or iterate on any category. "Publish it" routes to `dtpr-publish`, which shows what would become public and asks again before anything leaves the conversation; do not publish from this skill.
 
 ## Tool reference
 
@@ -248,7 +249,7 @@ MCP tool parameter shapes are documented on the MCP itself — see `https://dtpr
 
 ## Non-goals
 
-- Modifying the DTPR taxonomy. Categories, elements, symbols, and the translations of element copy change through the DTPR maintainers, who use the `dtpr-studio` plugin. This skill names gaps; it does not draft schema changes.
+- Modifying the DTPR taxonomy. Categories, elements, symbols, and the translations of element copy change through the DTPR maintainers, who use the `dtpr-studio` plugin. This skill names gaps, and `dtpr-suggest-element` sends a missing element to the maintainers; neither drafts schema changes.
 - Grading content for public comprehension. Use `dtpr-comprehension-audit` when the ask is "is this clear" rather than "describe this system".
 - Writing production disclosure copy or regulatory filings. The narrative this skill produces is a starting point for human editors, not a finished public artifact.
 - Publishing the datachain. This skill returns the JSON to the user; putting it on Clarable, as a public page or in an organization's Inventory, belongs to `dtpr-publish`.

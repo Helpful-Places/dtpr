@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — 2026-12-18
+
+### Changed
+
+- **`dtpr-comprehension-audit`** — when only `dtpr` is installed, offers `dtpr-suggest-element` (new in `dtpr` 1.1.0) for a missing element.
+- **`.claude-plugin/plugin.json`** — version bumped to 1.0.1. **`.mcp.json`** — `User-Agent` synced to `dtpr-studio-claude-plugin/1.0.1`.
+
 ## 1.0.0 — 2026-12-18
 
 **A plugin for maintainers of DTPR.** `dtpr-studio` holds the skills that change DTPR itself. They were in the `dtpr` plugin until 0.5.0 (see `plugin/dtpr/CHANGELOG.md` for their history); `dtpr` is now for people deploying DTPR.

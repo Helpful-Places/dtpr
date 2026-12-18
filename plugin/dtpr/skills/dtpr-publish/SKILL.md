@@ -25,11 +25,11 @@ There are two destinations:
 
 ## Sibling routing
 
-This skill is one of three in the `dtpr` plugin, which is for people deploying DTPR. It publishes; it does not author. Route elsewhere when the ask is not about publishing:
+This skill is one of four in the `dtpr` plugin, which is for people deploying DTPR. It publishes; it does not author. Route elsewhere when the ask is not about publishing:
 
 - **`dtpr-draft-datachain`** — there is no datachain yet, the user wants a category of an existing one reworked, or the user wants it in more languages before publishing. Publishing starts where that skill ends.
 - **`dtpr-comprehension-audit`** — the user wants to know whether the datachain reads clearly to a non-technical person before it goes public. Offer it when the user hesitates over the preview in Phase 3.
-- Validation fails because the schema lacks what the system needs. A datachain that only validates with proposed elements cannot be published until those elements exist in the schema, which is work for the DTPR maintainers (they use the `dtpr-studio` plugin). Say so, and name the missing concept.
+- Validation fails because the schema lacks what the system needs. A datachain that only validates with proposed elements cannot be published until those elements exist in the schema, which is work for the DTPR maintainers (they use the `dtpr-studio` plugin). Say so, name the missing concept, and offer **`dtpr-suggest-element`** to send it to them.
 
 ## What this skill must never do
 
@@ -65,7 +65,7 @@ Run `validate_datachain`. Clarable validates again on its side whatever this ret
 | `ok: true` | Go on. Surface any warnings verbatim. |
 | `ok: false` | Each error carries a `fix_hint`. Apply mechanical fixes (an orphaned provenance key, a mistyped id) and re-validate, at most three times. A fix that changes what the datachain says — a different element, a dropped category — goes to the user first. If it still fails, stop and report; hand off to `dtpr-draft-datachain` to rework it. |
 
-A datachain with `suggested_elements` — elements proposed in the session that are not in the schema — cannot be published. Say so, and name the proposed elements as gaps for the DTPR maintainers.
+A datachain with `suggested_elements` — elements proposed in the session that are not in the schema — cannot be published. Say so, and offer `dtpr-suggest-element` to send the proposed elements to the DTPR maintainers.
 
 ### Phase 2 — Pick the destination
 

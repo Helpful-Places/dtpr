@@ -1,6 +1,6 @@
 # DTPR plugin
 
-For people deploying DTPR. Draft a DTPR datachain that describes an AI system, check that it reads clearly to the public, and publish it on Clarable, without leaving your Claude host. The plugin bundles **three skills** and auto-registers two remote MCP servers: DTPR's at `https://api.dtpr.io/mcp`, and Clarable's at `https://api.clarable.com/mcp`, which only `dtpr-publish` uses.
+For people deploying DTPR. Draft a DTPR datachain that describes an AI system, check that it reads clearly to the public, publish it on Clarable, and suggest the elements DTPR is missing, without leaving your Claude host. The plugin bundles **four skills** and auto-registers two remote MCP servers: DTPR's at `https://api.dtpr.io/mcp`, and Clarable's at `https://api.clarable.com/mcp`, which only `dtpr-publish` uses.
 
 Maintaining DTPR itself (its categories, elements, symbols, translations, and the research behind them) is a different job, with its own plugin: [`dtpr-studio`](../dtpr-studio/README.md).
 
@@ -32,7 +32,7 @@ Verify the MCP is live:
 
 You should see `dtpr` as a registered server. `/plugin list` should show `dtpr` as installed.
 
-`clarable` is listed too, as needing authentication. It is Clarable's server, used only to publish, and it needs a Clarable sign-in: choose it in `/mcp` and sign in (or create an account) in the browser window that opens. Claude Code mentions it once at startup. Nothing about the other two skills depends on it, and you can leave it signed out, or switch it off in `/mcp`.
+`clarable` is listed too, as needing authentication. It is Clarable's server, used only to publish, and it needs a Clarable sign-in: choose it in `/mcp` and sign in (or create an account) in the browser window that opens. Claude Code mentions it once at startup. Nothing about the other three skills depends on it, and you can leave it signed out, or switch it off in `/mcp`.
 
 **Claude Cowork**
 
@@ -58,9 +58,10 @@ Upload the skill files individually through the Claude.ai skill-upload flow (the
 | --- | --- |
 | `dtpr-draft-datachain` | Drafting a validated DTPR datachain for a specific AI system, from a PDF, a URL, or a verbal description, in one or more of the locales the schema declares. |
 | `dtpr-comprehension-audit` | Grading a datachain, an element, or any pasted content against the public-comprehension rubric. |
+| `dtpr-suggest-element` | Suggesting an element DTPR is missing to its maintainers: a pull request on `Helpful-Places/dtpr` that adds one proposal file under `proposals/elements/`, opened through `gh`, or through a prefilled GitHub link without it. Shows the exact file and PR first, and removes anything private by default. |
 | `dtpr-publish` | Publishing a finished datachain on Clarable: as a Disclosure, a public page with its own link (CC BY 4.0, deletable, never edited), or as a Technology in the Customer's Clarable Inventory. Needs a Clarable sign-in. |
 
-When a system needs something the taxonomy doesn't have (an element, a category, element copy in a locale), the skills name the gap for the DTPR maintainers instead of drafting schema changes.
+When a system needs something the taxonomy doesn't have, the skills name the gap instead of drafting schema changes, and `dtpr-suggest-element` sends a missing element to the DTPR maintainers. The format of a suggestion, and what happens to it, are in [`proposals/README.md`](https://github.com/Helpful-Places/dtpr/blob/main/proposals/README.md).
 
 `dtpr-comprehension-audit` and `references/` are copies: their source is `plugin/dtpr-studio/`. Edit them there and run `pnpm sync:skills`; `pnpm test:plugin` fails if the copies drift.
 
@@ -96,7 +97,7 @@ Clarable validates and resolves every datachain against `api.dtpr.io` itself; it
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes. 1.0.0 splits the maintainer skills into `dtpr-studio` and renames `dtpr-describe-system` to `dtpr-draft-datachain`.
+See [CHANGELOG.md](CHANGELOG.md) for release notes. 1.1.0 adds `dtpr-suggest-element`. 1.0.0 splits the maintainer skills into `dtpr-studio` and renames `dtpr-describe-system` to `dtpr-draft-datachain`.
 
 ## Licence
 

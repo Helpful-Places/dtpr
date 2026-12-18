@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 — 2026-12-18
+
+**Suggest an element.** A fourth skill, `dtpr-suggest-element`, sends a gap in the taxonomy to DTPR's maintainers. In 1.0.0 the other skills could only name a missing element; now a deployer can turn it into a pull request on `Helpful-Places/dtpr` that adds one proposal file under `proposals/elements/`, without a clone, a schema version, translations, or a symbol. The PR opens a public Discussion, where the suggestion is talked through.
+
+### Added
+
+- **`dtpr-suggest-element`** — checks against the live schema that no element already covers the concept and that no open suggestion does, drafts the English title and description, removes quotes, vendor and system names, and other private detail by default, shows the exact file, PR title and body, and opens the PR only after an explicit yes. It uses `gh` when it is signed in (forking when the person cannot push, and adding the file through the API without cloning), and otherwise hands over a link to GitHub's new-file page with the file filled in.
+- **`evals/suggest-element.evals.json`**.
+
+### Changed
+
+- **`dtpr-draft-datachain`**, **`dtpr-publish`**, **`dtpr-comprehension-audit`** — offer `dtpr-suggest-element` for a missing element, where they named the gap before. A datachain's `suggested_elements` entry is input for it.
+- **`.claude-plugin/plugin.json`** — version bumped to 1.1.0. **`.mcp.json`** — `User-Agent` synced to `dtpr-claude-plugin/1.1.0`.
+
 ## 1.0.0 — 2026-12-18
 
 **The plugin splits in two.** `dtpr` is now for people deploying DTPR: describe a system as a datachain, check that it reads clearly, and publish it. The skills that change DTPR itself move to a new plugin, `dtpr-studio`, for its maintainers. A deployer no longer gets five taxonomy-authoring skills competing with the one they came for, or handoffs to `schema:new` in a repository they don't have.

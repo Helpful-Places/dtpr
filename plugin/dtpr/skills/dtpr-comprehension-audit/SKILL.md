@@ -28,7 +28,7 @@ This skill ships, identical, in both DTPR plugins: `dtpr`, for people deploying 
 - **`dtpr-translate`** (`dtpr-studio`) — the user wants to fill in non-English locale rows on graded schema content. For a datachain's own text (its title, variable values), `dtpr-draft-datachain` adds locales. This skill grades text in the locales it reads; it does not produce new translations.
 - **`dtpr-publish`** (`dtpr`) — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
-When grading surfaces a gap that a sibling should address, name the sibling in the summary paragraph and hand the user the next step. When the gap is in the schema itself and only `dtpr` is installed, say it is one for the DTPR maintainers.
+When grading surfaces a gap that a sibling should address, name the sibling in the summary paragraph and hand the user the next step. When the gap is a missing element and only `dtpr` is installed, offer **`dtpr-suggest-element`** (`dtpr`), which sends it to the DTPR maintainers; any other gap in the schema itself is one for them to raise in a Discussion.
 
 ## Security framing
 

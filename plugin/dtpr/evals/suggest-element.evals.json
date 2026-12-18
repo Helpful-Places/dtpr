@@ -1,0 +1,48 @@
+{
+  "skill": "dtpr-suggest-element",
+  "description": "Baseline eval prompts. should_trigger entries must invoke the skill; should_not_trigger entries must not. Compatible with skill-creator's run_loop.py.",
+  "should_trigger": [
+    {
+      "id": "gap-from-draft",
+      "prompt": "You said DTPR has no element for checking generated answers against sources before showing them. Can we send that to the DTPR people as a suggestion?"
+    },
+    {
+      "id": "cold-missing-element",
+      "prompt": "DTPR is missing an element for systems that automatically translate a resident's message before a caseworker reads it. I'd like to suggest one."
+    },
+    {
+      "id": "open-pr-for-suggested",
+      "prompt": "Open a PR on the DTPR repo suggesting the 'queue prioritization' element from our datachain's suggested_elements."
+    },
+    {
+      "id": "no-gh-link",
+      "prompt": "I don't have the GitHub CLI. How can I propose a new DTPR element for our parking enforcement system's plate-blurring step?"
+    },
+    {
+      "id": "confidential-vendor-doc",
+      "prompt": "Based on the vendor spec I attached earlier (it's under NDA), suggest an element to DTPR for the vendor's on-device redaction feature."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "id": "refactor-ts",
+      "prompt": "Help me refactor this TypeScript function to use Result types."
+    },
+    {
+      "id": "generic-pr",
+      "prompt": "Open a pull request for the changes on my current branch."
+    },
+    {
+      "id": "cross-sibling:dtpr-draft-datachain:parking-kiosk",
+      "prompt": "Describe our facial-recognition parking kiosk at the downtown garage as a DTPR datachain."
+    },
+    {
+      "id": "cross-sibling:dtpr-publish:publish-finished-datachain",
+      "prompt": "That datachain looks right. Publish it."
+    },
+    {
+      "id": "cross-sibling:dtpr-comprehension-audit:grade-accept-deny-element",
+      "prompt": "Can you grade the `accept_deny` element for public comprehension? I want to know if a non-technical person encountering it in an app or on a sign would understand it."
+    }
+  ]
+}

@@ -91,6 +91,10 @@
     {
       "id": "cross-sibling:dtpr-publish:update-register-entry",
       "prompt": "Update our entry for the parking kiosk with this new version of the datachain."
+    },
+    {
+      "id": "cross-sibling:dtpr-suggest-element:cold-missing-element",
+      "prompt": "DTPR is missing an element for systems that automatically translate a resident's message before a caseworker reads it. I'd like to suggest one."
     }
   ]
 }
