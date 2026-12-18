@@ -35,7 +35,7 @@ Every action here is public: replies land on a public PR, and closing a PR tells
 
 Probe `gh auth status` first; without `gh`, ask the user to paste the list and files, and continue.
 
-- **Open suggestions** — `gh pr list --repo Helpful-Places/dtpr --state open --search "Suggest element in:title" --json number,title,author,createdAt,url,statusCheckRollup`. For each, `gh pr diff <n> --repo Helpful-Places/dtpr` gives the file, and `gh pr view <n> --repo Helpful-Places/dtpr --comments` the conversation.
+- **Open suggestions** — `gh pr list --repo Helpful-Places/dtpr --state open --search "Suggest element in:title" --json number,title,author,createdAt,url,statusCheckRollup`. For each, `gh pr diff <n> --repo Helpful-Places/dtpr` gives the file, `gh pr view <n> --repo Helpful-Places/dtpr --comments` the conversation and review summaries, and `gh api --paginate repos/Helpful-Places/dtpr/pulls/<n>/comments` for the comments left on lines of the file, which `gh pr view --comments` does not show.
 - **Backlog** — the files directly in `proposals/elements/` of the clone (merged suggestions not yet acted on). `accepted/` and `declined/` are history; read them only to spot a suggestion that repeats one already decided.
 - **Schema** — `list_schema_versions`, then `get_schema` with `include: "manifest"` for the newest version.
 
@@ -77,7 +77,7 @@ A table of every suggestion (PR or backlog file, concept, category, recommendati
 
 | Phase | Tool | Purpose | Kind |
 | --- | --- | --- | --- |
-| 1 | `gh` | List suggestion PRs, read their files and comments; in Phase 5, comment, merge, close, label. Optional; without it the user pastes and acts. | Host (optional) |
+| 1 | `gh` | List suggestion PRs, read their files and all their comments, line comments included; in Phase 5, comment, merge, close, label. Optional; without it the user pastes and acts. | Host (optional) |
 | 1 | `Read` | Read the backlog files in `proposals/elements/`. | Host |
 | 1 | `list_schema_versions`, `get_schema` | The newest version and its categories. | MCP |
 | 2 | `list_elements`, `get_elements` | Whether an element now covers the suggestion. | MCP |
