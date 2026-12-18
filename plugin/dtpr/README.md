@@ -69,7 +69,7 @@ Upload the skill files individually through the Claude.ai skill-upload flow (the
 
 When a system needs something the taxonomy doesn't have, the skills name the gap instead of drafting schema changes, and `dtpr-suggest-element` sends a missing element to the DTPR maintainers. The format of a suggestion, and what happens to it, are in [`proposals/README.md`](https://github.com/Helpful-Places/dtpr/blob/main/proposals/README.md).
 
-`dtpr-comprehension-audit` and `references/` are copies: their source is `plugin/dtpr-studio/`. Edit them there and run `pnpm sync:skills`; `pnpm test:plugin` fails if the copies drift.
+`dtpr-comprehension-audit` and `references/` are copies: their source is `plugin/dtpr-studio/`. Edit them there and run `pnpm sync:skills`, which also copies the reference files into `skills/dtpr-comprehension-audit/references/`; `pnpm test:plugin` fails if any copy drifts, or if a skill here reaches 20,000 characters (Microsoft 365 Copilot's limit).
 
 ## Languages
 

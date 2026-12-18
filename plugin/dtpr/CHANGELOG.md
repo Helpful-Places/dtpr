@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1 — 2026-12-18
+
+**The skills install on more hosts.** Nothing changes in what they do.
+
+### Changed
+
+- **`dtpr-draft-datachain` is 42% shorter** (14,998 characters, from 25,770), under the 20,000 that Microsoft 365 Copilot accepts for a skill. Every rule stays; the cuts are repetition, a host-by-host note on file and URL tools (the skill now tries a tool when it needs it and asks for excerpts when it can't), and a tool table that repeated the workflow. `authoring_provenance.model` is now the id of whatever model is running, not a Claude id.
+- **`dtpr-comprehension-audit` carries its rubric and output template** in `skills/dtpr-comprehension-audit/references/`. Installed on its own (`npx skills`, a `.skill` download, Gemini CLI, Copilot), it used to arrive without them. `pnpm sync:skills` writes the copies and `pnpm test:plugin` checks them, and checks that every `dtpr` skill stays under 20,000 characters.
+
 ## 1.1.0 — 2026-12-18
 
 **The plugin splits in two.** `dtpr` is now for people deploying DTPR: describe a system as a datachain, check that it reads clearly, publish it, and suggest the elements DTPR is missing. The skills that change DTPR itself move to a new plugin, `dtpr-studio`, for its maintainers. A deployer no longer gets five taxonomy-authoring skills competing with the one they came for, or handoffs to `schema:new` in a repository they don't have.

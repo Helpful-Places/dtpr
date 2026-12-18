@@ -37,7 +37,7 @@ Elements are added incrementally. `dtpr-element-design` lands an added or copy-e
 
 ## References
 
-Read-only content the skills depend on, cited from skill bodies as `references/<slug>.md` (relative to the plugin root):
+Read-only content the skills depend on, cited from skill bodies as `references/<slug>.md`. This folder is the source; `pnpm sync:skills` copies each file into the `references/` folder of every skill that cites it, in both plugins, so the path resolves from the skill's own folder and a skill installed on its own still has it:
 
 - `references/comprehension-rubric.md` — the qualitative rubric `dtpr-comprehension-audit` applies and the three schema-tier skills inline. Seven checklist items (audience fit, plain-language, symbol legibility, ambiguity flags, locale coverage, variable-substitution clarity, overlap and distinctness) plus a holistic overall verdict.
 - `references/comprehension-block-template.md` — the exact output shape of the inlined **Comprehension check** block, with a `Rubric version:` trailer. Copy verbatim; keep the bullets in order.

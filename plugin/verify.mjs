@@ -60,6 +60,7 @@ import { execSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { citedReferences } from './sync-shared.mjs'
 
 const PLUGINS_DIR = dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = dirname(PLUGINS_DIR)
@@ -85,6 +86,12 @@ const INDEX_RELPATHS_AT_BASE = (pluginName) => [
 const SHARED_SOURCE = 'dtpr-studio'
 const SHARED_COPY = 'dtpr'
 const SHARED = ['skills/dtpr-comprehension-audit', 'references']
+
+// Microsoft 365 Copilot refuses a skill whose SKILL.md is 20,000 characters or
+// more. The deployer plugin's skills have to install there; dtpr-studio's are
+// for maintainers in Claude Code, so they are not held to it.
+const SKILL_SIZE_LIMIT = 20000
+const SKILL_SIZE_LIMITED = ['dtpr']
 
 const INSTALL_DOC_PATH = join(REPO_ROOT, 'apps', 'web', 'content', 'docs', 'developers', '5.agent-skills', '1.install.md')
 
@@ -854,6 +861,48 @@ function listFilesRecursive(dir, base = dir) {
  * A skill name belongs to one plugin, except the SHARED paths, which the
  * copy plugin holds byte-for-byte as the source plugin has them.
  */
+/**
+ * Every skill carries the reference files it cites, so it works when
+ * installed on its own: `references/<file>.md` in a SKILL.md needs
+ * skills/<skill>/references/<file>.md, identical to the source in
+ * plugin/dtpr-studio/references/, and nothing else in that folder.
+ * `pnpm sync:skills` writes them. Also holds the deployer plugin's skills to
+ * Microsoft 365 Copilot's size limit.
+ */
+function verifySkillBundles(plugins) {
+  const sourceDir = join(PLUGINS_DIR, SHARED_SOURCE, 'references')
+  for (const plugin of plugins) {
+    for (const skill of plugin.skills ?? []) {
+      const skillDir = dirname(skill.path)
+      const rel = relative(REPO_ROOT, skillDir)
+      const raw = readFileSync(skill.path, 'utf8')
+      if (SKILL_SIZE_LIMITED.includes(plugin.name) && raw.length >= SKILL_SIZE_LIMIT) {
+        fail(
+          `${rel}/SKILL.md: ${raw.length} characters. Microsoft 365 Copilot refuses a skill of ${SKILL_SIZE_LIMIT} or more; shorten it.`,
+        )
+      }
+      const cited = citedReferences(raw)
+      const bundled = existsSync(join(skillDir, 'references'))
+        ? readdirSync(join(skillDir, 'references')).sort()
+        : []
+      for (const file of cited) {
+        if (!bundled.includes(file)) {
+          fail(`${rel}: cites references/${file} but does not carry it. Run \`pnpm sync:skills\`.`)
+        } else if (
+          readFileSync(join(skillDir, 'references', file), 'utf8') !== readFileSync(join(sourceDir, file), 'utf8')
+        ) {
+          fail(`${rel}/references/${file} differs from plugin/${SHARED_SOURCE}/references/${file}. Run \`pnpm sync:skills\`.`)
+        }
+      }
+      for (const file of bundled) {
+        if (!cited.includes(file)) {
+          fail(`${rel}/references/${file}: not cited by the skill. Run \`pnpm sync:skills\`.`)
+        }
+      }
+    }
+  }
+}
+
 function verifySharedAndUnique(plugins) {
   const byName = new Map(plugins.map((p) => [p.name, p]))
   const source = byName.get(SHARED_SOURCE)
@@ -1002,6 +1051,7 @@ function main() {
   const allSkillNames = new Set(plugins.flatMap((p) => [...(p.skillNames ?? [])]))
   verifyEvalSymmetry(allEvalSets, allSkillNames)
   verifySharedAndUnique(plugins)
+  verifySkillBundles(plugins)
   verifySkillMentions(plugins)
   verifyPromptsBundle(plugins)
 
