@@ -169,7 +169,9 @@ Copy the block shape verbatim from the template. Capture the `rubric_version` fr
 
 **Filling catalogs for the current beta.** When the strings come from `schema:translate extract` (the catalogs in `api/.translate/<type>@<beta>/<locale>.json`), typically because `dtpr-element-design` is landing an element in place, the translations go back into that same beta. Fill each entry's `value` in the catalog files, leave every other field (including the English) exactly as extracted, and close with the command that writes them back, naming every catalog you filled:
 
-    pnpm --filter ./api schema:translate apply <type>@<beta> api/.translate/<type>@<beta>/<locale>.json …
+    pnpm --filter ./api schema:translate apply <type>@<beta> .translate/<type>@<beta>/<locale>.json …
+
+The command runs in `api/`, so the catalog paths are relative to `api/` (as above) or the absolute paths `extract` printed; `api/.translate/…` would not be found.
 
 Do not emit a `schema:new` line in this case: a new beta would leave the current one untranslated. Write the catalog files only on the user's yes; never edit `api/schemas/` directly.
 
