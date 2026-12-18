@@ -3,10 +3,6 @@ name: Pull Request Workflow
 on:
   pull_request:
     branches: [main]
-    # Element suggestions get their Discussion from element-suggestion.yaml,
-    # which also works for PRs from forks.
-    paths-ignore:
-      - 'proposals/elements/*.md'
 jobs:
   create-discussion:
     runs-on: ubuntu-latest

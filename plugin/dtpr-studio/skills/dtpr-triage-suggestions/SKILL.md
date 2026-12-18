@@ -5,7 +5,7 @@ description: Triage the element suggestions people have sent to DTPR (Digital Tr
 
 # Triage DTPR element suggestions
 
-People deploying DTPR send in elements the taxonomy is missing with `dtpr-suggest-element` (in the `dtpr` plugin): each is a pull request on `Helpful-Places/dtpr` adding one file under `proposals/elements/`, with a public Discussion. This skill helps a maintainer work through them: what is open, what is already covered, what duplicates what, and what to say back. The format and lifecycle of a suggestion are in `proposals/README.md`.
+People deploying DTPR send in elements the taxonomy is missing with `dtpr-suggest-element` (in the `dtpr` plugin): each is a pull request on `Helpful-Places/dtpr` adding one file under `proposals/elements/`, talked through in the PR's comments. This skill helps a maintainer work through them: what is open, what is already covered, what duplicates what, and what to say back. The format and lifecycle of a suggestion are in `proposals/README.md`.
 
 ## When to use
 
@@ -23,7 +23,7 @@ This skill is one of seven in the `dtpr-studio` plugin, for maintainers working 
 
 ## What this skill must never do
 
-Every action here is public: replies land in a Discussion or on a PR, and closing a PR tells its author no. So:
+Every action here is public: replies land on a public PR, and closing a PR tells its author no. So:
 
 - **Never merge, close, label, comment, or move a file without an explicit yes** to that action, for that suggestion, with the exact text shown.
 - **Never edit a contributor's branch.**
@@ -77,7 +77,7 @@ A table of every suggestion (PR or backlog file, concept, category, recommendati
 
 | Phase | Tool | Purpose | Kind |
 | --- | --- | --- | --- |
-| 1 | `gh` | List suggestion PRs, read their files and Discussions; in Phase 5, comment, merge, close, label. Optional; without it the user pastes and acts. | Host (optional) |
+| 1 | `gh` | List suggestion PRs, read their files and comments; in Phase 5, comment, merge, close, label. Optional; without it the user pastes and acts. | Host (optional) |
 | 1 | `Read` | Read the backlog files in `proposals/elements/`. | Host |
 | 1 | `list_schema_versions`, `get_schema` | The newest version and its categories. | MCP |
 | 2 | `list_elements`, `get_elements` | Whether an element now covers the suggestion. | MCP |

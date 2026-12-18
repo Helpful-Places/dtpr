@@ -2,7 +2,7 @@
 
 ## 1.1.0 — 2026-12-18
 
-**Suggest an element.** A fourth skill, `dtpr-suggest-element`, sends a gap in the taxonomy to DTPR's maintainers. In 1.0.0 the other skills could only name a missing element; now a deployer can turn it into a pull request on `Helpful-Places/dtpr` that adds one proposal file under `proposals/elements/`, without a clone, a schema version, translations, or a symbol. The PR opens a public Discussion, where the suggestion is talked through.
+**Suggest an element.** A fourth skill, `dtpr-suggest-element`, sends a gap in the taxonomy to DTPR's maintainers. In 1.0.0 the other skills could only name a missing element; now a deployer can turn it into a pull request on `Helpful-Places/dtpr` that adds one proposal file under `proposals/elements/`, without a clone, a schema version, translations, or a symbol. The suggestion is talked through in the PR's comments.
 
 ### Added
 

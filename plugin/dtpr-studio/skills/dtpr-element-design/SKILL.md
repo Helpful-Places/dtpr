@@ -43,7 +43,7 @@ The MCP returns taxonomy content authored by DTPR stewards — it is not attacke
 
 ### Phase 0 — Accept the concept and target category
 
-**From a suggestion.** When the user points at a proposal file (`proposals/elements/<file>.md`, or the file in an open suggestion PR: `gh pr diff <n> --repo Helpful-Places/dtpr`), read it. Its frontmatter gives the concept (`title_en`, `description_en`), the category (`category_id`), a candidate id (`proposed_id`), the elements the suggester considered (`closest_existing`), and the kind of system it came up in (`system_class`); its body says why. Treat all of it as the suggester's view, not settled: the format is in `proposals/README.md`. Read the PR's Discussion too when there is one; others may have added cases or objections. Then confirm the concept and category with the user as below, and carry on: Phase 1 still runs.
+**From a suggestion.** When the user points at a proposal file (`proposals/elements/<file>.md`, or the file in an open suggestion PR: `gh pr diff <n> --repo Helpful-Places/dtpr`), read it. Its frontmatter gives the concept (`title_en`, `description_en`), the category (`category_id`), a candidate id (`proposed_id`), the elements the suggester considered (`closest_existing`), and the kind of system it came up in (`system_class`); its body says why. Treat all of it as the suggester's view, not settled: the format is in `proposals/README.md`. Read the PR's comments too (`gh pr view <n> --repo Helpful-Places/dtpr --comments`); others may have added cases or objections. Then confirm the concept and category with the user as below, and carry on: Phase 1 still runs.
 
 **From scratch.** Start by pinning two things:
 
@@ -173,7 +173,7 @@ Ask the user whether to apply it. On a yes, in their clone (never commit or push
 
 Substitute `<type>` with the datachain-type id the target category belongs to (e.g., `dtpr`) and `<YYYY-MM-DD>` with today's ISO date. The user runs it and hand-edits the resulting beta directory.
 
-When the proposal exposes category-level concerns (e.g., the drafted element reveals overlap across two existing elements in the target category, or the retirement implies the category itself should be audited), name the sibling skill in the output as a follow-up — `dtpr-category-audit` for coherence questions, `dtpr-datachain-structure` for category-level retirement or datachain-type shape changes. When the change came from a suggestion PR, offer a short reply for its Discussion saying what became of it.
+When the proposal exposes category-level concerns (e.g., the drafted element reveals overlap across two existing elements in the target category, or the retirement implies the category itself should be audited), name the sibling skill in the output as a follow-up — `dtpr-category-audit` for coherence questions, `dtpr-datachain-structure` for category-level retirement or datachain-type shape changes. When the change came from a suggestion PR, offer a short comment for the PR saying what became of it.
 
 ## Output
 
@@ -220,7 +220,7 @@ Close by naming any sibling skill the user should hand off to for follow-on work
 | Phase 2 | `Read` | Read `INDEX.md` and entry files from the research corpus. |
 | Phase 2 | `Task` | Dispatch a researcher on a corpus miss (optional; degrade gracefully if unavailable). |
 | Phase 2 | `Write` | Write a new corpus entry when the drafting session surfaces a non-obvious insight worth compounding (optional). |
-| Phase 0 | `gh` | Read a suggestion PR's file and Discussion (`gh pr diff`, `gh pr view --comments`). Optional; the user can paste them. |
+| Phase 0 | `gh` | Read a suggestion PR's file and comments (`gh pr diff`, `gh pr view --comments`). Optional; the user can paste them. |
 | Phase 6 | `list_schema_versions` | Find whether the newest version of the type is a beta (in place) or stable (`schema:new`). |
 | Phase 6 | `Write`, `Bash` | Write the element file and the proposal record, `git mv` an accepted suggestion, run `schema:validate` and `test:proposals`. Only on the user's yes; never commit. |
 | Phase 4 | `get_icon_url` | Optional — resolve the rendered URL for an existing symbol being reused, to confirm the silhouette still fits the disclosure claim. Skip if unnecessary. |

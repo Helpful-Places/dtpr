@@ -7,7 +7,7 @@ description: Suggest a new DTPR (Digital Trust for Places and Routines) element 
 
 This skill turns a gap in the DTPR taxonomy — a concept a real system needs that no element captures — into a **suggestion the DTPR maintainers can review**: a pull request on [`Helpful-Places/dtpr`](https://github.com/Helpful-Places/dtpr) that adds one proposal file under `proposals/elements/`. The person suggesting it does not need a clone of the repository, `pnpm`, a schema version of their own, translations, or a symbol. Turning the suggestion into an element is maintainer work, done after review.
 
-The format of the file and what happens to it afterwards are in `proposals/README.md` in the repository. A GitHub Discussion opens automatically for every PR to the repository, with the PR's title and body: the suggestion is discussed in public.
+The format of the file and what happens to it afterwards are in `proposals/README.md` in the repository. The suggestion is discussed in public, in the PR's comments.
 
 ## When to use
 
@@ -23,11 +23,11 @@ This skill is one of four in the `dtpr` plugin, which is for people deploying DT
 - **`dtpr-publish`** — the person wants to publish a datachain. A datachain that needs a suggested element cannot be published until the element exists in the schema; say so.
 - **`dtpr-comprehension-audit`** — the person wants the suggested wording graded in depth. Phase 3 already runs a light check.
 
-Suggesting a new category, a change to an existing element, a retirement, or a new locale is out of scope: say so, and suggest the person open a Discussion on the repository instead.
+Suggesting a new category, a change to an existing element, a retirement, or a new locale is out of scope: say so, and suggest the person open an issue on the repository instead.
 
 ## What this skill must never do
 
-The PR is public and permanent: its title and body are copied into a public Discussion, and closing it does not erase them. So:
+The PR is public and permanent: closing it does not erase its title, body, or file. So:
 
 - **Never open the PR without an explicit yes** to the exact file, title, and body shown in Phase 5. A yes to something else (a datachain, an earlier draft) is not a yes to this.
 - **Never put private material in it by default.** Quotes from the person's documents, vendor and product names, internal system names, people's names, and contact details are left out unless the person says, for each, that it may be public.
@@ -56,7 +56,7 @@ Ask at most three questions. One suggestion per run; if there are several gaps, 
 | Candidates | `list_elements` with `category_id`, then with `query` | Search the category, then the whole version by the concept's key words. |
 | Bodies | `get_elements` | Read the closest candidates in full. |
 
-If an existing element covers the concept, **stop**: name it, show its description, and suggest using it (with `dtpr-draft-datachain` when there is a datachain to fix). If one comes close but falls short, record it in `closest_existing` with a sentence on why it falls short. Also check that no open suggestion already covers it: list `proposals/elements/` on GitHub (`gh api repos/Helpful-Places/dtpr/contents/proposals/elements` when `gh` is available, or the page `https://github.com/Helpful-Places/dtpr/tree/main/proposals/elements`) and the open PRs titled "Suggest element:". If one does, point the person to it: adding their case to its Discussion helps more than a duplicate.
+If an existing element covers the concept, **stop**: name it, show its description, and suggest using it (with `dtpr-draft-datachain` when there is a datachain to fix). If one comes close but falls short, record it in `closest_existing` with a sentence on why it falls short. Also check that no open suggestion already covers it: list `proposals/elements/` on GitHub (`gh api repos/Helpful-Places/dtpr/contents/proposals/elements` when `gh` is available, or the page `https://github.com/Helpful-Places/dtpr/tree/main/proposals/elements`) and the open PRs titled "Suggest element:". If one does, point the person to it: adding their case in a comment on it helps more than a duplicate.
 
 ### Phase 3 — Draft
 
@@ -106,8 +106,8 @@ Show, exactly as they will be submitted:
    ```
 
 3. **The PR title** — `Suggest element: <title_en> (<category_id>)`.
-4. **The PR body** — written for a public reader, because it becomes the Discussion: what concept is missing, the kind of system it came up in, why the closest elements fall short, and that the proposal file is in the PR. Nothing that is not in the file.
-5. **Where it goes** — a public pull request on `Helpful-Places/dtpr`, from the person's GitHub account, with a public Discussion opened from it.
+4. **The PR body** — written for a public reader: what concept is missing, the kind of system it came up in, why the closest elements fall short, and that the proposal file is in the PR. Nothing that is not in the file.
+5. **Where it goes** — a public pull request on `Helpful-Places/dtpr`, from the person's GitHub account.
 
 Then ask, in so many words, whether to open it. Change and re-show on any edit; open only on a yes to the version shown.
 
@@ -151,5 +151,5 @@ MCP tool parameter shapes are documented on the MCP itself — see `https://dtpr
 ## Non-goals
 
 - Editing the schema. A suggestion becomes an element when a maintainer adds it to a schema version, with every locale and a symbol; that is `dtpr-studio` work.
-- Suggesting categories, edits to existing elements, retirements, or locales. Point the person to a Discussion on the repository.
+- Suggesting categories, edits to existing elements, retirements, or locales. Point the person to an issue on the repository.
 - Publishing anything else. This skill opens one PR with one file.
