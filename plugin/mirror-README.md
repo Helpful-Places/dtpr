@@ -11,7 +11,7 @@ Do not edit here. Open pull requests against `Helpful-Places/dtpr`; its `pnpm sy
 
 ## Install
 
-**Organization (claude.ai):** an Owner adds this repository as a plugin marketplace in Organization settings, through the organization's GitHub connection. Both plugins are listed in `.claude-plugin/marketplace.json`. The `dtpr` plugin's Clarable connector (`https://api.clarable.com/mcp`) has to be added by an Owner under Organization settings › Connectors.
+**Organization (claude.ai):** an Owner adds this repository as a plugin marketplace in Organization settings, through the organization's GitHub connection. Both plugins are listed in `.claude-plugin/marketplace.json`. Syncing a plugin does not add the connectors it bundles, so the Owner also adds them under Organization settings › Connectors: `https://api.dtpr.io/mcp` (no sign-in; both plugins use it) and `https://api.clarable.com/mcp` (the `dtpr` plugin's `dtpr-publish`).
 
 **Claude Code**, for someone with read access to this repository:
 

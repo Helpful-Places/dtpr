@@ -18,8 +18,9 @@ The plugin lives inside the `Helpful-Places/dtpr` repository. Installation paths
 **Claude Team/Enterprise organizations** — claude.ai only syncs a plugin marketplace from a
 private or internal repository, so organizations use the private mirror
 [`Helpful-Places/dtpr-plugin`](https://github.com/Helpful-Places/dtpr-plugin), which holds both
-`dtpr` and `dtpr-studio`. An Owner adds it in Organization settings; the Clarable connector is
-added under Organization settings › Connectors. People with read access to the mirror can also
+`dtpr` and `dtpr-studio`. An Owner adds it in Organization settings, and adds both connectors,
+`https://api.dtpr.io/mcp` and `https://api.clarable.com/mcp`, under Organization settings ›
+Connectors: syncing a plugin does not add the connectors it bundles. People with read access to the mirror can also
 add it in Claude Code. It is a one-way mirror; open PRs against `Helpful-Places/dtpr`, not the
 mirror. Its marketplace is named `dtpr` too, so add one or the other, not both.
 
