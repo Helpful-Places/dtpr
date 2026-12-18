@@ -13,7 +13,7 @@ People deploying DTPR (describing a system as a datachain and publishing it) wan
 /plugin install dtpr-studio
 ```
 
-Install `dtpr` from the same marketplace as well if you want to draft and publish datachains in the same session. There is no private mirror of this plugin.
+Install `dtpr` from the same marketplace as well if you want to draft and publish datachains in the same session. Organizations on Claude Team or Enterprise can sync both plugins from the private mirror, [`Helpful-Places/dtpr-plugin`](https://github.com/Helpful-Places/dtpr-plugin); the skills still expect a clone of `Helpful-Places/dtpr` to work in.
 
 ## Skills
 
