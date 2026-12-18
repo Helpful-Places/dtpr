@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.0 — 2026-12-18
+
+**The plugin splits in two.** `dtpr` is now for people deploying DTPR: describe a system as a datachain, check that it reads clearly, publish it, and suggest the elements DTPR is missing. The skills that change DTPR itself move to a new plugin, `dtpr-studio`, for its maintainers. A deployer no longer gets five taxonomy-authoring skills competing with the one they came for, or handoffs to `schema:new` in a repository they don't have.
+
+### Breaking
+
+- **`dtpr-describe-system` is renamed `dtpr-draft-datachain`.** The name says what it produces, and that it is a draft a person reviews. Its description keeps "describe this AI system" and the other phrasings people use, so routing is unchanged. `api.dtpr.io` still answers the MCP prompt `dtpr-describe-system` until 2.0.0. Copies uploaded by hand (a Claude.ai organization, Claude Desktop) don't update themselves: replace them with the 1.1.0 download.
+- **`dtpr-datachain-structure`, `dtpr-category-audit`, `dtpr-element-design`, `dtpr-symbol-design` and `dtpr-translate` move to `dtpr-studio`**, with the research corpus. Maintainers install it from a clone of the repository: `/plugin marketplace add ./`, then `/plugin install dtpr-studio`.
+
+### Added
+
+- **`dtpr-suggest-element`** — sends a gap in the taxonomy to DTPR's maintainers as a pull request on `Helpful-Places/dtpr` that adds one proposal file under `proposals/elements/`, without a clone, a schema version, translations, or a symbol. It checks against the live schema that no element already covers the concept and that no open suggestion does, drafts the English title and description, removes quotes, vendor and system names, and other private detail by default, shows the exact file, PR title and body, and opens the PR only after an explicit yes. It uses `gh` when it is signed in (forking when the person cannot push, and adding the file through the API without cloning), and otherwise hands over a link to GitHub's new-file page with the file filled in. The suggestion is talked through in the PR's comments.
+- **`evals/suggest-element.evals.json`**.
+
+### Changed
+
+- **`dtpr-draft-datachain`** — no research step: a datachain never needed the corpus, which only ever added a citation to the narrative, and the research behind each element already reaches the datachain through the element's own citation. Phase 0 probes only `Read` and `WebFetch`. A datachain can now be drafted in any locale of `manifest.locales`, or several: element copy comes from the schema, and the skill translates the instance's own text (title, description, `localized_text` variable values, action labels), then lists every machine-translated row for review. A missing element is offered to `dtpr-suggest-element`; other gaps in the taxonomy are named for the DTPR maintainers.
+- **`dtpr-publish`** — routes to the `dtpr` skills only. A datachain that needs an element the schema lacks is offered to `dtpr-suggest-element`.
+- **`dtpr-comprehension-audit`** — ships, identical, in both plugins. Its source is `plugin/dtpr-studio/`; `pnpm sync:skills` copies it and `references/` here, and `pnpm test:plugin` fails if the copy drifts. Its corpus lookup runs only where the corpus is reachable, and it offers `dtpr-suggest-element` for a missing element.
+- **`LICENSE`, `plugin.json` `license`** — the plugin is Apache-2.0, like the rest of the repository. The private mirror holds only this directory, so it had no licence file until now.
+- **`evals/`** — `draft-datachain.evals.json` (was `describe-system.evals.json`) adds two multilingual prompts. The conformance check moved to `plugin/verify.mjs` and checks both plugins.
+- **`.claude-plugin/plugin.json`** — version bumped to 1.1.0. **`.mcp.json`** — `User-Agent` synced to `dtpr-claude-plugin/1.1.0`.
+
 ## 0.5.0 — 2026-12-14
 
 **A person on their own is a Customer.** Clarable no longer has a separate kind of account for someone who signs up alone: that person is a Customer of one. `dtpr-publish` follows, and what it called a Commons page is a Disclosure.

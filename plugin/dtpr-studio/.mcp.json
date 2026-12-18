@@ -1,0 +1,9 @@
+{
+  "dtpr": {
+    "type": "http",
+    "url": "https://api.dtpr.io/mcp",
+    "headers": {
+      "User-Agent": "dtpr-studio-claude-plugin/1.1.0"
+    }
+  }
+}

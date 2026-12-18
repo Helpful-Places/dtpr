@@ -1,11 +1,11 @@
 ---
 name: dtpr-publish
-description: Publish a DTPR (Digital Trust for Places and Routines) datachain on Clarable — as a Disclosure, a public page with its own link, or as a Technology in their Customer's Clarable Inventory. Use whenever a user wants to put a finished datachain where others can read it, get a link to share it, add it to or update it in their organization's register, or list and delete what has been published. Triggers on phrases like "publish this datachain", "put this on Clarable", "give me a link to share this", "publish this as a Disclosure", "add this to our register", "update our entry for X", "what have I published", "delete the page I published". Needs a Clarable sign-in. Always shows what will become public and gets an explicit yes before anything is published. To produce the datachain in the first place, use `dtpr-describe-system`; to grade it for public comprehension before publishing, use `dtpr-comprehension-audit`; to translate it, use `dtpr-translate`.
+description: Publish a DTPR (Digital Trust for Places and Routines) datachain on Clarable — as a Disclosure, a public page with its own link, or as a Technology in their Customer's Clarable Inventory. Use whenever a user wants to put a finished datachain where others can read it, get a link to share it, add it to or update it in their organization's register, or list and delete what has been published. Triggers on phrases like "publish this datachain", "put this on Clarable", "give me a link to share this", "publish this as a Disclosure", "add this to our register", "update our entry for X", "what have I published", "delete the page I published". Needs a Clarable sign-in. Always shows what will become public and gets an explicit yes before anything is published. To produce the datachain in the first place, or add a locale to it, use `dtpr-draft-datachain`; to grade it for public comprehension before publishing, use `dtpr-comprehension-audit`.
 ---
 
 # Publish a DTPR datachain on Clarable
 
-This skill takes a datachain that already exists — the JSON a `dtpr-describe-system` session ended with, or a file the user has — and publishes it on [Clarable](https://clarable.com), the platform Helpful Places runs for transparency about technology.
+This skill takes a datachain that already exists — the JSON a `dtpr-draft-datachain` session ended with, or a file the user has — and publishes it on [Clarable](https://clarable.com), the platform Helpful Places runs for transparency about technology.
 
 **The datachain JSON is the portable artifact.** It validates against the open DTPR schema at `https://api.dtpr.io` and can be rendered, stored and published anywhere. Clarable is one place to publish it, not the only one, and nothing about the datachain changes to suit it. If the user would rather keep the file, or publish somewhere else, that is a complete outcome.
 
@@ -21,16 +21,15 @@ There are two destinations:
 - The user has a datachain and says to publish it, share it, or get a link for it.
 - The user says to add a system to their organization's register, or to update an entry that is already there.
 - The user asks what they have published, or asks to delete a page.
-- `dtpr-describe-system` closed by offering to publish and the user said yes.
+- `dtpr-draft-datachain` closed by offering to publish and the user said yes.
 
 ## Sibling routing
 
-This skill is one of eight peers in the DTPR authoring studio. It publishes; it does not author. Route elsewhere when the ask is not about publishing:
+This skill is one of four in the `dtpr` plugin, which is for people deploying DTPR. It publishes; it does not author. Route elsewhere when the ask is not about publishing:
 
-- **`dtpr-describe-system`** — there is no datachain yet, or the user wants a category of an existing one reworked. Publishing starts where that skill ends.
+- **`dtpr-draft-datachain`** — there is no datachain yet, the user wants a category of an existing one reworked, or the user wants it in more languages before publishing. Publishing starts where that skill ends.
 - **`dtpr-comprehension-audit`** — the user wants to know whether the datachain reads clearly to a non-technical person before it goes public. Offer it when the user hesitates over the preview in Phase 3.
-- **`dtpr-translate`** — the user wants the datachain in more languages before publishing.
-- **`dtpr-element-design`**, **`dtpr-category-audit`**, **`dtpr-datachain-structure`**, **`dtpr-symbol-design`** — validation fails because the schema lacks what the system needs. A datachain that only validates with proposed elements cannot be published until those elements exist in the schema.
+- Validation fails because the schema lacks what the system needs. A datachain that only validates with proposed elements cannot be published until those elements exist in the schema, which is work for the DTPR maintainers (they use the `dtpr-studio` plugin). Say so, name the missing concept, and offer **`dtpr-suggest-element`** to send it to them.
 
 ## What this skill must never do
 
@@ -64,9 +63,9 @@ Run `validate_datachain`. Clarable validates again on its side whatever this ret
 | Result | Action |
 | --- | --- |
 | `ok: true` | Go on. Surface any warnings verbatim. |
-| `ok: false` | Each error carries a `fix_hint`. Apply mechanical fixes (an orphaned provenance key, a mistyped id) and re-validate, at most three times. A fix that changes what the datachain says — a different element, a dropped category — goes to the user first. If it still fails, stop and report; hand off to `dtpr-describe-system` to rework it. |
+| `ok: false` | Each error carries a `fix_hint`. Apply mechanical fixes (an orphaned provenance key, a mistyped id) and re-validate, at most three times. A fix that changes what the datachain says — a different element, a dropped category — goes to the user first. If it still fails, stop and report; hand off to `dtpr-draft-datachain` to rework it. |
 
-A datachain with `suggested_elements` — elements proposed in the session that are not in the schema — cannot be published. Say so, and route to `dtpr-element-design`.
+A datachain with `suggested_elements` — elements proposed in the session that are not in the schema — cannot be published. Say so, and offer `dtpr-suggest-element` to send the proposed elements to the DTPR maintainers.
 
 ### Phase 2 — Pick the destination
 
@@ -176,7 +175,7 @@ Results from both servers use the same envelope: `ok`, then `data` or a list of 
 
 ## Non-goals
 
-- Authoring or reworking a datachain. That is `dtpr-describe-system`.
+- Authoring or reworking a datachain. That is `dtpr-draft-datachain`.
 - Anything in a Customer's Inventory beyond saving a datachain and publishing its page: deleting a Technology, tags, statuses, collections, images, locations and page copy are done in the Clarable admin.
 - Editing a Disclosure. There is no such thing; see above.
 - Deciding for the person. Every publish, every licence and every acceptance of terms is theirs.

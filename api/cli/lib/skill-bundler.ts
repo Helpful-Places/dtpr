@@ -7,14 +7,17 @@ import yaml from 'js-yaml'
  * cite) into a TypeScript module the MCP `prompts/list` and
  * `prompts/get` handlers can serve.
  *
- * Wire path:
- *   plugin/dtpr/skills/<id>/SKILL.md  -> { name: '<id>', body, description }
- *   plugin/dtpr/references/<slug>.md  -> { name: 'dtpr-references-<slug>', body, description }
+ * Wire path, for each plugin root (plugin/dtpr, plugin/dtpr-studio):
+ *   <root>/skills/<id>/SKILL.md  -> { name: '<id>', body, description }
+ *   <root>/references/<slug>.md  -> { name: 'dtpr-references-<slug>', body, description }
  *
- * The skill bodies cite `plugin/dtpr/references/<slug>.md` paths that
- * are meaningless outside the plugin checkout. The bundler rewrites
- * those citations to point at the sibling reference prompts so the
- * skill body stays self-coherent when loaded via MCP.
+ * A skill or reference two plugins share (the `dtpr` plugin copies some
+ * from `dtpr-studio`) is bundled once; the copies must be identical.
+ *
+ * The skill bodies cite `references/<slug>.md` paths (relative to their
+ * plugin root) that are meaningless outside a plugin install. The bundler
+ * rewrites those citations to point at the sibling reference prompts so
+ * the skill body stays self-coherent when loaded via MCP.
  */
 
 export interface BundledPrompt {
@@ -69,7 +72,7 @@ function shortDescription(full: string): string {
  * checkout. Path-only — does not rewrite verbs or surrounding prose. */
 export function rewriteReferenceCitations(body: string): string {
   return body.replace(
-    /`plugin\/dtpr\/references\/([a-z0-9-]+)\.md`/g,
+    /`(?:plugin\/[a-z0-9-]+\/)?references\/([a-z0-9-]+)\.md`/g,
     (_match, slug) => `\`${REFERENCE_PROMPT_PREFIX}${slug}\` (load via MCP prompts/get)`,
   )
 }
@@ -117,9 +120,10 @@ async function readReferenceEntry(refPath: string, slug: string): Promise<Bundle
 }
 
 export interface BundleSkillsOptions {
-  /** Plugin root containing `skills/` and `references/`. Defaults to
-   * the repo's `plugin/dtpr/`. */
-  pluginRoot: string
+  /** Plugin roots, each containing `skills/` and optionally
+   * `references/`. The command defaults to the repo's `plugin/dtpr/` and
+   * `plugin/dtpr-studio/`. */
+  pluginRoots: string[]
   /** Output module path (TS file). The caller is responsible for
    * picking a path under `api/src/`. */
   outputPath: string
@@ -135,8 +139,41 @@ export interface BundleSkillsResult {
 /** Read all SKILL.md files and reference files, rewrite citations,
  * and emit a TS module exporting `BUNDLED_PROMPTS`. */
 export async function bundleSkills(opts: BundleSkillsOptions): Promise<BundleSkillsResult> {
-  const skillsRoot = join(opts.pluginRoot, 'skills')
-  const referencesRoot = join(opts.pluginRoot, 'references')
+  if (opts.pluginRoots.length === 0) throw new Error('bundleSkills: no plugin roots given')
+  const skills = new Map<string, BundledPrompt>()
+  const references = new Map<string, BundledPrompt>()
+  for (const root of opts.pluginRoots) {
+    const { skillPrompts, referencePrompts } = await readPluginRoot(root)
+    mergeUnique(skills, skillPrompts, root)
+    mergeUnique(references, referencePrompts, root)
+  }
+  const byName = (a: BundledPrompt, b: BundledPrompt) => a.name.localeCompare(b.name)
+  const prompts = [...[...skills.values()].sort(byName), ...[...references.values()].sort(byName)]
+
+  const tsModule = renderTsModule(prompts)
+  await writeFile(opts.outputPath, tsModule, 'utf8')
+  return { ok: true, prompts, outputPath: opts.outputPath, outputBytes: tsModule.length }
+}
+
+/** Add prompts to `into`, allowing a repeat only when it is identical
+ * (a skill or reference one plugin copies from another). */
+function mergeUnique(into: Map<string, BundledPrompt>, prompts: BundledPrompt[], root: string): void {
+  for (const p of prompts) {
+    const seen = into.get(p.name)
+    if (seen && (seen.body !== p.body || seen.description !== p.description)) {
+      throw new Error(
+        `${root}: '${p.name}' is also in another plugin with different content. Shared copies must be identical (pnpm sync:skills).`,
+      )
+    }
+    into.set(p.name, p)
+  }
+}
+
+async function readPluginRoot(
+  pluginRoot: string,
+): Promise<{ skillPrompts: BundledPrompt[]; referencePrompts: BundledPrompt[] }> {
+  const skillsRoot = join(pluginRoot, 'skills')
+  const referencesRoot = join(pluginRoot, 'references')
 
   const skillDirents = await readdir(skillsRoot, { withFileTypes: true })
   const skillDirs = skillDirents
@@ -166,20 +203,15 @@ export async function bundleSkills(opts: BundleSkillsOptions): Promise<BundleSki
     // No references dir is fine — skills will still bundle.
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e
   }
-
-  const prompts = [...skillPrompts, ...referencePrompts]
-
-  const tsModule = renderTsModule(prompts)
-  await writeFile(opts.outputPath, tsModule, 'utf8')
-  return { ok: true, prompts, outputPath: opts.outputPath, outputBytes: tsModule.length }
+  return { skillPrompts, referencePrompts }
 }
 
 function renderTsModule(prompts: BundledPrompt[]): string {
   const header = `/**
  * AUTOGENERATED by \`pnpm --filter ./api bundle:skills\` — do not edit.
  *
- * Bundles \`plugin/dtpr/skills/*\\/SKILL.md\` and
- * \`plugin/dtpr/references/*.md\` so the MCP server can serve them as
+ * Bundles \`plugin/{dtpr,dtpr-studio}/skills/*\\/SKILL.md\` and
+ * \`plugin/{dtpr,dtpr-studio}/references/*.md\` so the MCP server can serve them as
  * registered prompts. Drift is caught by the plugin verify step.
  */
 `

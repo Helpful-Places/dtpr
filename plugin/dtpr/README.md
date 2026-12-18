@@ -1,6 +1,8 @@
-# DTPR authoring plugin
+# DTPR plugin
 
-Describe AI systems as DTPR datachains, author and iterate on the DTPR schema, grade content for public comprehension, and publish a datachain on Clarable — without leaving your Claude host. The plugin bundles **eight peer skills** and auto-registers two remote MCP servers: DTPR's at `https://api.dtpr.io/mcp`, and Clarable's at `https://api.clarable.com/mcp`, which only `dtpr-publish` uses.
+For people deploying DTPR. Draft a DTPR datachain that describes an AI system, check that it reads clearly to the public, publish it on Clarable, and suggest the elements DTPR is missing, without leaving your Claude host. The plugin bundles **four skills** and auto-registers two remote MCP servers: DTPR's at `https://api.dtpr.io/mcp`, and Clarable's at `https://api.clarable.com/mcp`, which only `dtpr-publish` uses.
+
+Maintaining DTPR itself (its categories, elements, symbols, translations, and the research behind them) is a different job, with its own plugin: [`dtpr-studio`](../dtpr-studio/README.md).
 
 ## Install
 
@@ -14,7 +16,7 @@ The plugin lives inside the `Helpful-Places/dtpr` repository. Installation paths
 ```
 
 **Claude Code on a Teams/Enterprise account** — adding a plugin from GitHub requires a private
-repository, so use the private mirror of this directory instead. It is a one-way subtree mirror of
+repository, so use the private mirror of this directory instead. It is a one-way mirror of
 `plugin/dtpr`; open PRs against `Helpful-Places/dtpr`, not the mirror.
 
 ```
@@ -30,47 +32,42 @@ Verify the MCP is live:
 
 You should see `dtpr` as a registered server. `/plugin list` should show `dtpr` as installed.
 
-`clarable` is listed too, as needing authentication. It is Clarable's server, used only to publish, and it needs a Clarable sign-in: choose it in `/mcp` and sign in (or create an account) in the browser window that opens. Claude Code mentions it once at startup. Nothing about the other seven skills depends on it, and you can leave it signed out, or switch it off in `/mcp`.
+`clarable` is listed too, as needing authentication. It is Clarable's server, used only to publish, and it needs a Clarable sign-in: choose it in `/mcp` and sign in (or create an account) in the browser window that opens. Claude Code mentions it once at startup. Nothing about the other three skills depends on it, and you can leave it signed out, or switch it off in `/mcp`.
 
 **Claude Cowork**
 
-Upload the `plugin/dtpr/` directory via the Cowork plugin upload path. The bundled `.mcp.json` registers the remote MCP on install. Tool availability is probed at session start by `dtpr-describe-system` — see the capability matrix below.
+Upload the `plugin/dtpr/` directory via the Cowork plugin upload path. The bundled `.mcp.json` registers the remote MCP on install. Tool availability is probed at session start by `dtpr-draft-datachain` — see the capability matrix below.
 
 **Claude.ai**
 
-Upload the skill files individually through the Claude.ai skill-upload flow. The MCP tools run over HTTP and work independently of the skill-upload path. The `Task` tool is not available on Claude.ai, so the research corpus is effectively read-only from this host — research misses degrade to a logged gap in the output rather than dispatching a sub-agent.
+Upload the skill files individually through the Claude.ai skill-upload flow (the [install page](https://dtpr.io/docs/developers/agent-skills/install) has ready-made `.skill` downloads). The MCP tools run over HTTP and work independently of the skill-upload path.
 
 ## Hosts — capability matrix
 
-Each skill probes its needed tools at session start (Phase 0 in `dtpr-describe-system`; inline degradation in the schema-tier and comprehension skills). The table below is the expected baseline; skills record actuals per session and degrade gracefully when a tool is missing.
+`dtpr-draft-datachain` probes the host tools it needs at session start (Phase 0) and degrades gracefully when one is missing.
 
 | Capability | Claude Code | Claude Cowork | Claude.ai |
 | --- | --- | --- | --- |
 | MCP client | ✅ | ✅ | ✅ |
-| `Read` (PDF, local files) | ✅ | Probe at session start | Unavailable |
+| `Read` (PDF, local files) | ✅ | Probe at session start | Unavailable — paste or attach excerpts |
 | `WebFetch` (URLs) | ✅ | Probe at session start | Probe at session start |
-| `Task` (research sub-agents) | ✅ | Probe at session start | Unavailable |
-| `Write` (corpus entries) | ✅ | Probe at session start | Read-only |
-| Recommended for | Full authoring loop | Team review; confirm capabilities at first use | Verbal describe + comprehension grading |
-
-When a capability is listed as "Probe at session start", the expected behavior is host-dependent and not yet confirmed by a reference session. `dtpr-describe-system`'s Phase 0 trial-call-and-degrade protocol discovers what is actually available and surfaces that in the session narrative.
 
 ## Skills
 
-The eight skills are peers — no runtime router. Users (and the description router) pick based on the judgment tier the question lives at.
+| Skill | Use when |
+| --- | --- |
+| `dtpr-draft-datachain` | Drafting a validated DTPR datachain for a specific AI system, from a PDF, a URL, or a verbal description, in one or more of the locales the schema declares. |
+| `dtpr-comprehension-audit` | Grading a datachain, an element, or any pasted content against the public-comprehension rubric. |
+| `dtpr-suggest-element` | Suggesting an element DTPR is missing to its maintainers: a pull request on `Helpful-Places/dtpr` that adds one proposal file under `proposals/elements/`, opened through `gh`, or through a prefilled GitHub link without it. Shows the exact file and PR first, and removes anything private by default. |
+| `dtpr-publish` | Publishing a finished datachain on Clarable: as a Disclosure, a public page with its own link (CC BY 4.0, deletable, never edited), or as a Technology in the Customer's Clarable Inventory. Needs a Clarable sign-in. |
 
-| Skill | Tier | Use when |
-| --- | --- | --- |
-| `dtpr-describe-system` | Instance | Describing a specific AI system as a validated DTPR datachain, optionally from a PDF, URL, or verbal description. |
-| `dtpr-datachain-structure` | Meta-structure | Critiquing or proposing changes to the datachain-type shape itself (categories, requirements, retirement). |
-| `dtpr-category-audit` | Category | Auditing one category's element collection for coherence, overlap, and gaps. |
-| `dtpr-element-design` | Element | Drafting, editing, or retiring one element — its title, description, variables, and symbol disposition (reuse / hand-off / iterate). |
-| `dtpr-symbol-design` | Symbol | Proposing or refining an SVG symbol for an element — three variants per round, local HTML preview, finalized markup. |
-| `dtpr-translate` | Locale | Filling in non-English locale rows on an element, category, or pasted English fragment, against the active manifest's locale allow-list. |
-| `dtpr-comprehension-audit` | Comprehension | Grading any DTPR content (an element, a category, a datachain-instance, or pasted markdown) against the public-comprehension rubric. |
-| `dtpr-publish` | Publishing | Publishing a finished datachain on Clarable: as a Disclosure, a public page with its own link (CC BY 4.0, deletable, never edited), or as a Technology in the Customer's Clarable Inventory. Needs a Clarable sign-in. |
+When a system needs something the taxonomy doesn't have, the skills name the gap instead of drafting schema changes, and `dtpr-suggest-element` sends a missing element to the DTPR maintainers. The format of a suggestion, and what happens to it, are in [`proposals/README.md`](https://github.com/Helpful-Places/dtpr/blob/main/proposals/README.md).
 
-Each schema-tier skill (`dtpr-datachain-structure`, `dtpr-category-audit`, `dtpr-element-design`) emits the `pnpm --filter ./api schema:new <type> <YYYY-MM-DD>-beta` command line as a handoff — the skill does not invoke it. Human edits YAML in the resulting beta directory, validates with `schema:validate`, opens a PR. `dtpr-element-design` hands off the SVG step to `dtpr-symbol-design`, which writes a local HTML preview but never into `api/schemas/<type>/<version>/symbols/` — the user saves the chosen variant themselves.
+`dtpr-comprehension-audit` and `references/` are copies: their source is `plugin/dtpr-studio/`. Edit them there and run `pnpm sync:skills`; `pnpm test:plugin` fails if the copies drift.
+
+## Languages
+
+A datachain holds two kinds of text. **Element copy** (the titles and descriptions of the elements it references) comes from the schema in every locale the schema has filled in. **Instance text** (the system's title and description, variable values, action labels) is the deployer's; `dtpr-draft-datachain` translates it into the locales you ask for, within the schema's `manifest.locales`, and lists every machine-translated row for a fluent speaker to review before anything is published.
 
 ## Publishing
 
@@ -81,24 +78,7 @@ Everyone who signs in to Clarable belongs to a Customer: an organization that us
 - **A Disclosure** is open to every Customer. A datachain becomes an unlisted public page at `commons.clarable.com/d/<key>`, licensed CC BY 4.0, that belongs to the Customer. It can be deleted but not edited, and the skill says so, and what the licence means, before every publish.
 - **The Customer's Inventory** takes the datachain as a draft Technology. Publishing it on the Customer's website, when it has one on Clarable, is a separate, separately confirmed step.
 
-Clarable validates and resolves every datachain against `api.dtpr.io` itself; it does not trust the skill's validation. The names of Clarable's tools are a contract between this repository and `Helpful-Places/hp-app`: `CLARABLE_TOOLS` in `evals/verify.mjs` and a fixture there (`apps/api/spec/fixtures/mcp/clarable_tools.json`) hold the same list, kept identical by hand. Renaming a tool means changing both.
-
-## References
-
-Read-only content the skills depend on:
-
-- `references/comprehension-rubric.md` — the qualitative rubric `dtpr-comprehension-audit` applies and the three schema-tier skills inline. Seven checklist items (audience fit, plain-language, symbol legibility, ambiguity flags, locale coverage, variable-substitution clarity, overlap and distinctness) plus a holistic overall verdict.
-- `references/comprehension-block-template.md` — the exact output shape of the inlined **Comprehension check** block, with a `Rubric version:` trailer. Copy verbatim; keep the bullets in order.
-
-## Research corpus
-
-`research/` is a file-based, author-seeded knowledge base that compounds across sessions. The first time a skill needs a framework (ISO 42001, NIST AI RMF), a regulatory text (EU AI Act), or a prior-art pattern (algorithmic-transparency notices), it dispatches a researcher via the `Task` tool (when available), captures the synthesis as a corpus entry, and every later session cites it instead of re-researching.
-
-- `research/README.md` — corpus contract: slug convention, frontmatter schema, `authority_tier` enum, `applicability_tags` vocabulary, freshness + supersession, consumer-side degradation.
-- `research/INDEX.md` — append-only flat table of every entry. `verify.mjs` confirms new rows were appended at EOF.
-- **Privacy:** filenames prefixed with `_` are git-ignored (see `research/.gitignore`). Use that for citations you do not want in the public plugin payload — un-scrubbed regulatory drafts, internal memos, confidential vendor responses.
-
-The corpus ships with the plugin but is **not pre-seeded**. Every entry comes from a real authoring session.
+Clarable validates and resolves every datachain against `api.dtpr.io` itself; it does not trust the skill's validation. The names of Clarable's tools are a contract between this repository and `Helpful-Places/hp-app`: `CLARABLE_TOOLS` in `plugin/verify.mjs` and a fixture there (`apps/api/spec/fixtures/mcp/clarable_tools.json`) hold the same list, kept identical by hand. Renaming a tool means changing both.
 
 ## Troubleshoot
 
@@ -106,20 +86,22 @@ The corpus ships with the plugin but is **not pre-seeded**. Every entry comes fr
 | --- | --- |
 | `/mcp` does not list `dtpr` | Rerun `/plugin install dtpr`; then `/plugin list` to confirm installation. |
 | MCP tools time out or return 5xx | Hit `https://api.dtpr.io/healthz` — it should return `{"ok":true,…}`. If not, the upstream API is down. |
-| Skills don't trigger on expected prompts | `/plugin list` should show `dtpr`. If it does, try an explicit phrasing like "use `dtpr-describe-system` for …". Skill descriptions evolve; see the skill files for current trigger language. |
+| Skills don't trigger on expected prompts | `/plugin list` should show `dtpr`. If it does, try an explicit phrasing like "use `dtpr-draft-datachain` for …". |
 | Validation errors reference an unknown element id | Ask the skill to re-list elements (`list_elements`) before constructing the datachain. Skills are instructed to only use returned IDs, but an agent can drift under pressure. |
-| Corpus warning "no INDEX.md or malformed" | Normal on a fresh install before any research has been captured. Skills treat this as an empty corpus and continue. |
-| `Task` tool unavailable (Claude.ai) | Research misses log a gap in the output instead of dispatching a sub-agent — this is expected on hosts without `Task`. |
+| A skill named `dtpr-describe-system` still appears | It is the pre-1.1.0 name, from a copy uploaded by hand. Replace it with `dtpr-draft-datachain`. |
 
 ## What the plugin is not
 
 - A code SDK for DTPR — the MCP is HTTP and speaks JSON; bring any MCP client.
-- A writer for the taxonomy itself — the schema-tier skills produce **proposals**. Applying them runs through `pnpm --filter ./api schema:new` and a standard PR review.
-- A translator — locale coverage is graded by the comprehension rubric, but actual translation is out of scope for every skill.
+- A way to change the taxonomy — that is `dtpr-studio`, used by DTPR's maintainers.
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes. 0.3.0 extracts symbol drafting into `dtpr-symbol-design`. 0.2.0 retires `dtpr-schema-brainstorm` in favor of the three schema-tier skills.
+See [CHANGELOG.md](CHANGELOG.md) for release notes. 1.1.0 splits the maintainer skills into `dtpr-studio`, renames `dtpr-describe-system` to `dtpr-draft-datachain`, and adds `dtpr-suggest-element`.
+
+## Licence
+
+Apache-2.0. See [LICENSE](LICENSE).
 
 ## Related links
 

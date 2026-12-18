@@ -60,22 +60,25 @@ The Data Chain is a hierarchical information model that uses the taxonomy to pre
 
 To accompany the downloadable assets in this GitHub repository, the [**DTPR Standard Guide**](https://helpful-places.gitbook.io/a-guide-to-dtpr) was created to assist those looking to deploy this open-source standard in public spaces by explaining how the standard works, and the underlying research and rationale for its design.
 
-## Claude Code plugin
+## Claude Code plugins
 
-A Claude Code plugin ships in this repository under [`plugin/dtpr/`](plugin/dtpr/README.md). It bundles two agent skills (describing an AI system as a DTPR datachain; brainstorming the DTPR taxonomy itself) and auto-registers the remote DTPR MCP at `https://api.dtpr.io/mcp`.
+Two Claude Code plugins ship in this repository, both Apache-2.0, and both auto-register the remote DTPR MCP at `https://api.dtpr.io/mcp`:
 
-Install with:
+- [`plugin/dtpr/`](plugin/dtpr/README.md) — **`dtpr`**, for people deploying DTPR: draft a datachain describing an AI system, grade it for public comprehension, and publish it on Clarable.
+- [`plugin/dtpr-studio/`](plugin/dtpr-studio/README.md) — **`dtpr-studio`**, for maintainers working on DTPR itself: critique and design the taxonomy's categories, elements, and symbols, translate schema copy, and keep the research corpus.
+
+Install `dtpr` with:
 
 ```
 /plugin marketplace add Helpful-Places/dtpr
 /plugin install dtpr
 ```
 
-See [`plugin/dtpr/README.md`](plugin/dtpr/README.md) for the skill summaries and troubleshooting notes.
+Maintainers install `dtpr-studio` from a clone: `/plugin marketplace add ./`, then `/plugin install dtpr-studio`. `dtpr-comprehension-audit` and the rubric ship in both; their source is `plugin/dtpr-studio/`, and `pnpm sync:skills` copies them into `plugin/dtpr/`. `pnpm test:plugin` checks both plugins. See each plugin's README for the skill summaries and troubleshooting notes.
 
 ### Private mirror (Teams/Enterprise)
 
-Claude Teams and Enterprise only install plugins from private GitHub repos, so `plugin/dtpr/` is mirrored to the private [`Helpful-Places/dtpr-plugin`](https://github.com/Helpful-Places/dtpr-plugin). CI does not update the mirror: **after merging any `plugin/**` change to `main`, run `pnpm sync:plugin`** (needs push access to the mirror; `pnpm sync:plugin --dry-run` shows what it would push). It copies `plugin/dtpr` as it is on `origin/main`, whatever branch you are on, as one new commit on top of the mirror's head, so it is always a fast-forward and never a force push. Never commit in the mirror directly: the sync stops when the mirror holds content that was never on `main`.
+Claude Teams and Enterprise only install plugins from private GitHub repos, so `plugin/dtpr/` (not `dtpr-studio`) is mirrored to the private [`Helpful-Places/dtpr-plugin`](https://github.com/Helpful-Places/dtpr-plugin). CI does not update the mirror: **after merging any `plugin/dtpr/**` change to `main`, run `pnpm sync:plugin`** (needs push access to the mirror; `pnpm sync:plugin --dry-run` shows what it would push). It copies `plugin/dtpr` as it is on `origin/main`, whatever branch you are on, as one new commit on top of the mirror's head, so it is always a fast-forward and never a force push. Never commit in the mirror directly: the sync stops when the mirror holds content that was never on `main`.
 
 ## Original Co-Design Session Materials
 
