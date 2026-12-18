@@ -44,7 +44,7 @@ Probe `gh auth status` first; without `gh`, ask the user to paste the list and f
 For each one:
 
 1. **Still a gap?** `list_elements` in its category and by its key words, `get_elements` for the closest. An element added since the suggestion was made may cover it.
-2. **Well formed?** The proposal check (`pnpm test:proposals`, or the PR's CI status) passes; the category fits the concept.
+2. **Well formed?** For an open PR, the proposal check is the PR's own CI result (`statusCheckRollup`, the `Plugin conformance` check): `pnpm test:proposals` in the clone only sees files in the clone, not the one in the PR's diff. For a backlog file, run `pnpm test:proposals`. Either way, the category fits the concept.
 3. **Public-facing?** It says something a person affected by a system would want to know, in plain words, not an implementation detail.
 
 ### Phase 3 — Cluster

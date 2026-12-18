@@ -121,7 +121,7 @@ Use the first route the host supports. Probe with a harmless call (`gh auth stat
 2. `gh api repos/Helpful-Places/dtpr --jq .permissions.push` — `true` means the branch can go on the repository itself; otherwise fork: `gh repo fork Helpful-Places/dtpr --clone=false`, then `gh repo sync <login>/dtpr --branch main` so the fork's `main` is current.
 3. Create the branch `suggest-element/<proposed-id-with-hyphens>` at the current `main` of the target repository (the fork, or `Helpful-Places/dtpr`): read the sha with `gh api repos/<owner>/dtpr/git/ref/heads/main --jq .object.sha`, then `gh api repos/<owner>/dtpr/git/refs -f ref=refs/heads/<branch> -f sha=<sha>`.
 4. Add the file without cloning: `gh api -X PUT repos/<owner>/dtpr/contents/<path> -f message="Suggest element: <title_en>" -f branch=<branch> -f content=<the file, base64>`.
-5. `gh pr create --repo Helpful-Places/dtpr --base main --head <owner>:<branch> --title "<title>" --body-file <a file holding the body>`.
+5. `gh pr create --repo Helpful-Places/dtpr --base main --head <head> --title "<title>" --body-file <a file holding the body>`, where `<head>` is `<branch>` alone when the branch is on `Helpful-Places/dtpr` itself, and `<login>:<branch>` when it is on the person's fork.
 
 If a step fails (no permission to fork, a branch that exists, a network error), stop, say what failed in plain words, and offer the route below. Do not retry with variations.
 

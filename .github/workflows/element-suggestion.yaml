@@ -31,11 +31,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Label the PR
+        # A missing label or a labelling error must not stop the Discussion.
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-        run: gh pr edit "$PR" --repo "$REPO" --add-label element-suggestion
+        run: |
+          gh label create element-suggestion --repo "$REPO" --color 0E8A16 \
+            --description "A suggested DTPR element (proposals/elements/)" 2>/dev/null || true
+          gh pr edit "$PR" --repo "$REPO" --add-label element-suggestion
 
       - name: Open a Discussion
         env:

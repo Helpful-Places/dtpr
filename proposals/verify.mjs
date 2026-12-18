@@ -109,7 +109,7 @@ function loadVersion(version) {
       }
       return out
     }
-    result = { categories: ids('categories'), elements: ids('elements') }
+    result = { name: version, categories: ids('categories'), elements: ids('elements') }
   }
   versionCache.set(version, result)
   return result
@@ -156,20 +156,31 @@ for (const file of files) {
   }
 
   if (!fm.schema_version) continue
-  const version = loadVersion(fm.schema_version)
+  if (!VERSION_RE.test(fm.schema_version)) {
+    fail(file, `schema_version '${fm.schema_version}' must be <type>@<YYYY-MM-DD>[-beta].`)
+    continue
+  }
+  // Accepted and declined files are records: their schema_version says
+  // what the gap was found against, and that beta may since have been
+  // promoted (renamed) by schema:promote. Shape only.
+  if (!open) continue
+  // An open suggestion is checked against the version it names or, once
+  // schema:promote has renamed that beta, against the stable version it
+  // became. The file keeps the version it was written against.
+  const version = loadVersion(fm.schema_version) ?? loadVersion(fm.schema_version.replace(/-beta$/, ''))
   if (!version) {
-    fail(file, `schema_version '${fm.schema_version}' is not a version under api/schemas/ (expected <type>@<YYYY-MM-DD>[-beta]).`)
+    fail(file, `schema_version '${fm.schema_version}' is not a version under api/schemas/, and was not promoted to one.`)
     continue
   }
   if (fm.category_id && !version.categories.has(fm.category_id)) {
-    fail(file, `category '${fm.category_id}' is not in ${fm.schema_version}. Categories: ${[...version.categories].sort().join(', ')}.`)
+    fail(file, `category '${fm.category_id}' is not in ${version.name}. Categories: ${[...version.categories].sort().join(', ')}.`)
   }
   for (const id of closest ?? []) {
-    if (!version.elements.has(id)) fail(file, `closest_existing names '${id}', which is not an element of ${fm.schema_version}.`)
+    if (!version.elements.has(id)) fail(file, `closest_existing names '${id}', which is not an element of ${version.name}.`)
   }
-  if (open && fm.proposed_id) {
+  if (fm.proposed_id) {
     if (version.elements.has(fm.proposed_id)) {
-      fail(file, `'${fm.proposed_id}' is already an element of ${fm.schema_version}. If it covers the concept, no suggestion is needed; if not, propose a different id.`)
+      fail(file, `'${fm.proposed_id}' is already an element of ${version.name}. If it covers the concept, no suggestion is needed; if not, propose a different id.`)
     }
     const other = openIds.get(fm.proposed_id)
     if (other) fail(file, `'${fm.proposed_id}' is also proposed by ${relative(REPO_ROOT, other)}. Merge the two, or pick a different id.`)

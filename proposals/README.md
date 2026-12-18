@@ -31,7 +31,7 @@ submitted_via: dtpr-suggest-element/1.1.0
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `kind` | yes | `element-suggestion`. |
-| `schema_version` | yes | The version the gap was found against, as `<type>@<date>[-beta]`. Must exist under `api/schemas/`. |
+| `schema_version` | yes | The version the gap was found against, as `<type>@<date>[-beta]`. Must exist under `api/schemas/`; once `schema:promote` makes that beta stable, an open suggestion is checked against the stable version and keeps the version it was written against. |
 | `category_id` | yes | The category the element belongs in. Must exist in that version. |
 | `proposed_id` | yes | snake_case. Must not already be an element in that version. Maintainers may rename it. |
 | `title_en`, `description_en` | yes | English only, one line each, in DTPR's plain public register. |
