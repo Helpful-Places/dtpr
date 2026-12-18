@@ -43,9 +43,11 @@ submitted_via: dtpr-suggest-element/1.1.0
 
 ### Lifecycle
 
-1. **Suggested** — the PR adds the file. Its Discussion opens automatically.
+1. **Suggested** — the PR adds the file. The `Element suggestion` workflow labels it `element-suggestion` and opens its Discussion, also for PRs from forks.
 2. **Considered** — a maintainer merges the PR: the suggestion joins the backlog in `proposals/elements/`. Merging means "worth working on", not "accepted as written". A suggestion that isn't is closed with a reason instead.
 3. **Accepted** — a maintainer turns the suggestion into an element (with `dtpr-element-design` in the `dtpr-studio` plugin), adds it to the current beta, and in the same PR moves the file to `proposals/elements/accepted/`, so the record of who asked for what, and why, stays here.
 4. **Declined** — a considered suggestion that doesn't become an element moves to `proposals/elements/declined/` with a closing note on why.
+
+Maintainers work through open suggestions and the backlog with `dtpr-triage-suggestions` (in `dtpr-studio`).
 
 Files in `accepted/` and `declined/` are checked for shape only: once an element exists, its id is expected to collide.

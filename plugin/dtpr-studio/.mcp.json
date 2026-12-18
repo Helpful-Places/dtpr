@@ -3,7 +3,7 @@
     "type": "http",
     "url": "https://api.dtpr.io/mcp",
     "headers": {
-      "User-Agent": "dtpr-studio-claude-plugin/1.0.1"
+      "User-Agent": "dtpr-studio-claude-plugin/1.1.0"
     }
   }
 }

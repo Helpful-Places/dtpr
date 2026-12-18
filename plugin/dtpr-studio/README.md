@@ -1,6 +1,6 @@
 # DTPR studio plugin
 
-For maintainers working on DTPR itself. Critique and design the taxonomy at the meta-structure, category, element, and symbol tiers; translate schema copy into the manifest's locales; grade content for public comprehension; and keep the research corpus behind it all. The plugin bundles **six skills** and auto-registers DTPR's remote MCP at `https://api.dtpr.io/mcp`.
+For maintainers working on DTPR itself. Critique and design the taxonomy at the meta-structure, category, element, and symbol tiers; translate schema copy into the manifest's locales; grade content for public comprehension; triage the element suggestions deployers send in; and keep the research corpus behind it all. The plugin bundles **seven skills** and auto-registers DTPR's remote MCP at `https://api.dtpr.io/mcp`.
 
 People deploying DTPR (describing a system as a datachain and publishing it) want the other plugin, [`dtpr`](../dtpr/README.md).
 
@@ -17,7 +17,7 @@ Install `dtpr` from the same marketplace as well if you want to draft and publis
 
 ## Skills
 
-The six skills are peers — no runtime router. Pick by the tier the question lives at.
+The seven skills are peers — no runtime router. Pick by the tier the question lives at.
 
 | Skill | Tier | Use when |
 | --- | --- | --- |
@@ -26,9 +26,10 @@ The six skills are peers — no runtime router. Pick by the tier the question li
 | `dtpr-element-design` | Element | Drafting, editing, or retiring one element — its title, description, variables, and symbol disposition (reuse / hand-off / iterate). |
 | `dtpr-symbol-design` | Symbol | Proposing or refining an SVG symbol for an element — three variants per round, local HTML preview, finalized markup. |
 | `dtpr-translate` | Locale | Filling in non-English locale rows on an element, category, or pasted English fragment, against the active manifest's locale allow-list. |
+| `dtpr-triage-suggestions` | Intake | Working through the element suggestions deployers send with `dtpr-suggest-element`: what is open, what is covered, what duplicates what, and the replies. |
 | `dtpr-comprehension-audit` | Comprehension | Grading any DTPR content (an element, a category, a datachain-instance, or pasted markdown) against the public-comprehension rubric. |
 
-Each schema-tier skill (`dtpr-datachain-structure`, `dtpr-category-audit`, `dtpr-element-design`) emits the `pnpm --filter ./api schema:new <type> <YYYY-MM-DD>-beta` command line as a handoff — the skill does not invoke it. Human edits YAML in the resulting beta directory, validates with `schema:validate`, opens a PR. `dtpr-element-design` hands off the SVG step to `dtpr-symbol-design`, which writes a local HTML preview but never into `api/schemas/<type>/<version>/symbols/` — the user saves the chosen variant themselves.
+Elements are added incrementally. `dtpr-element-design` lands an added or copy-edited element in place in the current beta, on the maintainer's yes: the element file, a proposal record under `proposals/elements/accepted/`, and translations through `schema:translate`. It never commits. Changes a published version cannot absorb (a retirement, a rename, a change of meaning, or any change once the newest version is stable) and the meta-structure and category-tier proposals still hand off a `pnpm --filter ./api schema:new <type> <YYYY-MM-DD>-beta` command line, which the skill does not invoke. `dtpr-element-design` hands off the SVG step to `dtpr-symbol-design`, which writes a local HTML preview but never into `api/schemas/<type>/<version>/symbols/` — the user saves the chosen variant themselves.
 
 ## Shared with `dtpr`
 

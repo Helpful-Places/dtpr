@@ -1,7 +1,7 @@
 {
   "name": "dtpr-studio",
   "description": "Digital Trust for Places and Routines — for maintainers working on DTPR itself. Critique and design the taxonomy at meta-structure, category, element, and symbol tiers; translate schema copy into the manifest's locales; grade content for public comprehension; and keep the research corpus behind it. Assumes a clone of Helpful-Places/dtpr. Wraps the remote MCP at api.dtpr.io/mcp.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": {
     "name": "Helpful Places",
     "url": "https://helpfulplaces.com"

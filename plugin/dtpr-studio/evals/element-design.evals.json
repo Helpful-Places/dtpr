@@ -25,6 +25,10 @@
     {
       "id": "biometric-no-retention",
       "prompt": "How would DTPR describe a biometric kiosk that discards the image right after matching? I want to draft a new element for no-retention biometric processing."
+    },
+    {
+      "id": "from-suggestion",
+      "prompt": "Take the suggestion in proposals/elements/2026-12-10-human-review-queue.md and turn it into an element in the current beta."
     }
   ],
   "should_not_trigger": [
@@ -63,6 +67,10 @@
     {
       "id": "cross-sibling:dtpr-symbol-design:redesign-cloud-storage-icon",
       "prompt": "Redesign the icon for the cloud_storage element — I want three SVG variants to compare, not changes to the YAML."
+    },
+    {
+      "id": "cross-sibling:dtpr-triage-suggestions:triage-open",
+      "prompt": "Triage the open element suggestions on the DTPR repo."
     }
   ]
 }

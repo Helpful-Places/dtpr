@@ -41,6 +41,7 @@ describe('MCP: prompts capability', () => {
     expect(names.has('dtpr-draft-datachain')).toBe(true)
     expect(names.has('dtpr-publish')).toBe(true)
     expect(names.has('dtpr-suggest-element')).toBe(true)
+    expect(names.has('dtpr-triage-suggestions')).toBe(true)
     // A former name answers prompts/get but is not listed.
     expect(names.has('dtpr-describe-system')).toBe(false)
     expect(names.has('dtpr-element-design')).toBe(true)

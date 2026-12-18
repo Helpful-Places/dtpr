@@ -21,7 +21,7 @@ If the user is asking about a single category's element collection, route to `dt
 
 ## Sibling routing
 
-This skill is one of six in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the ask is not about meta-structure:
+This skill is one of seven in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the ask is not about meta-structure:
 
 - **`dtpr-draft-datachain`** (in the `dtpr` plugin, for deployers) — the user wants a validated DatachainInstance for a specific system. Any "describe this system as a datachain" framing belongs there.
 - **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or gaps within that category.

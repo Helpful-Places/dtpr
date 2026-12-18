@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 — 2026-12-18
+
+### Added
+
+- **`dtpr-triage-suggestions`** — a seventh skill. Works through the element suggestions deployers send with `dtpr-suggest-element`: the open "Suggest element" PRs and the backlog in `proposals/elements/`. Checks each against the live schema, clusters duplicates, recommends consider, combine, covered, decline, or work on it now, and drafts the replies. Never merges, closes, labels, comments, or moves a file without a yes. Evals in `evals/triage-suggestions.evals.json`.
+
+### Changed
+
+- **`dtpr-element-design`** — elements are added incrementally. It starts from a suggestion's proposal file as well as from a concept. An addition, or a copy edit that keeps an element's meaning, lands in place in the current beta on the maintainer's yes: the element file with English rows only, the proposal record moved to (or written in) `proposals/elements/accepted/`, the `schema:translate` steps for the other locales, and `schema:validate` plus `pnpm test:proposals`. It never commits. Retirements, renames, changes of meaning, and any change once the newest version is stable still hand off a `schema:new` line.
+- **`dtpr-element-design`**, **`dtpr-translate`** — the example element path is `api/schemas/dtpr/2026-09-01-beta/elements/rule_based_logic.yaml`; the old one no longer existed.
+- Skills say "one of seven in the `dtpr-studio` plugin".
+- **`.claude-plugin/plugin.json`** — version bumped to 1.1.0. **`.mcp.json`** — `User-Agent` synced to `dtpr-studio-claude-plugin/1.1.0`.
+
 ## 1.0.1 — 2026-12-18
 
 ### Changed

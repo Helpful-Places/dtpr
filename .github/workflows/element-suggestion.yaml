@@ -1,0 +1,61 @@
+# Element suggestions (proposals/elements/, sent with the dtpr plugin's
+# dtpr-suggest-element skill) arrive mostly from forks. A `pull_request`
+# workflow gets a read-only token and no secrets on a fork PR, so this
+# runs on `pull_request_target` instead.
+#
+# Safe because it never checks out or runs the PR's code: it reads the
+# PR's title, body and URL from the event, passes them through env (never
+# interpolated into the script), labels the PR, and opens a Discussion.
+#
+# Needs Discussions enabled on the repository, and the REPO_ID and CAT_ID
+# secrets (the repository's node id and the Discussion category's id, the
+# same ones the general Pull Request Workflow uses). Without them it only
+# labels.
+name: Element suggestion
+
+on:
+  pull_request_target:
+    types: [opened]
+    branches: [main]
+    paths:
+      - 'proposals/elements/*.md'
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  discussions: write
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label the PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr edit "$PR" --repo "$REPO" --add-label element-suggestion
+
+      - name: Open a Discussion
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          REPO_ID: ${{ secrets.REPO_ID }}
+          CAT_ID: ${{ secrets.CAT_ID }}
+        run: |
+          if [ -z "$REPO_ID" ] || [ -z "$CAT_ID" ]; then
+            echo "::notice::REPO_ID or CAT_ID not set; no Discussion opened."
+            exit 0
+          fi
+          body="$(printf '%s\n\n(Link: %s)' "$PR_BODY" "$PR_URL")"
+          url="$(gh api graphql \
+            -f query='mutation($repo:ID!,$cat:ID!,$title:String!,$body:String!){createDiscussion(input:{repositoryId:$repo,categoryId:$cat,title:$title,body:$body}){discussion{url}}}' \
+            -f repo="$REPO_ID" -f cat="$CAT_ID" -f title="$PR_TITLE" -f body="$body" \
+            --jq '.data.createDiscussion.discussion.url')"
+          echo "Discussion: $url"
+          gh pr comment "$PR" --repo "$REPO" --body "Thanks for the suggestion. It is open for discussion here: $url"

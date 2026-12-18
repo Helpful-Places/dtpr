@@ -1,11 +1,13 @@
 ---
 name: dtpr-element-design
-description: Brainstorm one proposed DTPR (Digital Trust for Places and Routines) element — add, edit, or retire — and produce a YAML fragment skeleton (one row per locale the active manifest declares, English drafted, the rest placeholders), variables when needed, inline Comprehension check, and a `schema:new` handoff. Use whenever a user wants to design, draft, rename, or retire a single element rather than audit a whole category or critique the datachain-type. Triggers on phrases like "propose a new element", "how would DTPR describe X", "draft an element for Y", "retire the cloud_storage element", "replace the X element with something better", "brainstorm a new element for LLM hallucination". Hands off to `dtpr-symbol-design` for the SVG icon step. See also — `dtpr-draft-datachain`, `dtpr-category-audit`, `dtpr-datachain-structure`, `dtpr-comprehension-audit`, `dtpr-translate`.
+description: Brainstorm one proposed DTPR (Digital Trust for Places and Routines) element — add, edit, or retire — from a concept or from an element suggestion in `proposals/elements/`, and produce a YAML fragment skeleton (one row per locale the active manifest declares, English drafted), variables when needed, and an inline Comprehension check. An addition or copy edit goes into the current beta in place, recorded as a proposal file; a retirement or rename gets a `schema:new` handoff. Use whenever a user wants to design, draft, rename, or retire a single element, or act on an element suggestion. Triggers on phrases like "propose a new element", "how would DTPR describe X", "draft an element for Y", "work on this element suggestion", "retire the cloud_storage element", "brainstorm a new element for LLM hallucination". Hands off to `dtpr-symbol-design` for the SVG. See also — `dtpr-draft-datachain`, `dtpr-category-audit`, `dtpr-datachain-structure`, `dtpr-comprehension-audit`, `dtpr-translate`.
 ---
 
 # Design one DTPR element
 
-This skill is the element-tier working partner in the DTPR authoring studio. Scope is **one proposed element** — adding a new one, editing an existing one, or retiring one in favor of a replacement. Output is a YAML fragment skeleton suitable for a human to edit into `api/schemas/<type>/<version>/elements/<id>.yaml`, a hand-off line to `dtpr-symbol-design` for the SVG, an inline Comprehension check, and the `schema:new` handoff.
+This skill is the element-tier working partner in the DTPR authoring studio. Scope is **one proposed element** — adding a new one, editing an existing one, or retiring one in favor of a replacement. Output is a YAML fragment skeleton for `api/schemas/<type>/<version>/elements/<id>.yaml`, a hand-off line to `dtpr-symbol-design` for the SVG, an inline Comprehension check, and the way the change lands (Phase 6).
+
+**Elements are added incrementally.** An addition, or an edit to an element's copy that keeps its meaning, goes into the **current beta** in place: one element file, a symbol when it needs a new one, and a proposal file recording who asked and why. Copying the whole taxonomy into a new beta with `schema:new` is for changes that cannot be made in place: retiring or renaming an element, changing what one means, or a newest version that is already stable.
 
 Locale coverage for `title` and `description` is **skeleton only** — the fragment carries one row per locale declared in the active manifest's allow-list, with only the English string drafted and the rest carrying placeholder strings. Resolve the active locale list at draft time via `get_schema` (Phase 3) rather than reciting a fixed list — the manifest is the source of truth and may evolve. For filling in the placeholder rows with translated copy, hand off to `dtpr-translate`; that work is out of scope for this skill.
 
@@ -16,16 +18,18 @@ Locale coverage for `title` and `description` is **skeleton only** — the fragm
 - User wants to retire an element and replace it with something more specific, and needs the replacement drafted.
 - User asks "how would DTPR describe X?" as a prelude to drafting X.
 - User wants a YAML fragment skeleton they can hand to a translator and a schema reviewer together.
+- User wants to act on an **element suggestion**: a file in `proposals/elements/`, or an open "Suggest element:" pull request opened by a deployer with `dtpr-suggest-element`.
 
 ## Sibling routing
 
-This skill is one of six in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the ask is not about drafting, editing, or retiring one element:
+This skill is one of seven in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the ask is not about drafting, editing, or retiring one element:
 
 - **`dtpr-symbol-design`** — the user wants to design, redesign, or iterate on the SVG symbol itself rather than the element's YAML. This skill hands off to it for the icon step (see Phase 4); when a session is purely about the icon, route there directly.
 - **`dtpr-draft-datachain`** (in the `dtpr` plugin, for deployers) — the user wants to document a real AI system against the existing taxonomy. Do not draft new elements for systems that can already be described with today's elements.
 - **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or missing elements. Element design drafts one element at a time; a whole-category review belongs to the sibling.
 - **`dtpr-datachain-structure`** — the user wants to critique or change the datachain-type shape itself (which categories exist, required vs optional, category-level retirement, the `manifest.locales` allow-list). Element-level edits that imply category-level change should hand off to this sibling.
 - **`dtpr-comprehension-audit`** — the user wants to grade existing content without proposing changes. This skill produces proposals; pure grading belongs to the sibling.
+- **`dtpr-triage-suggestions`** — the user wants to sort through several element suggestions, find duplicates, or answer them. This skill works on one suggestion once it is chosen.
 - **`dtpr-translate`** — the user wants the non-English locale rows in the drafted skeleton filled in. This skill drafts only the English row and leaves placeholders for the rest; translation belongs to the sibling and reads the active locale list dynamically from `get_schema`.
 - **`dtpr-publish`** (in the `dtpr` plugin) — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
@@ -39,7 +43,9 @@ The MCP returns taxonomy content authored by DTPR stewards — it is not attacke
 
 ### Phase 0 — Accept the concept and target category
 
-Start by pinning two things:
+**From a suggestion.** When the user points at a proposal file (`proposals/elements/<file>.md`, or the file in an open suggestion PR: `gh pr diff <n> --repo Helpful-Places/dtpr`), read it. Its frontmatter gives the concept (`title_en`, `description_en`), the category (`category_id`), a candidate id (`proposed_id`), the elements the suggester considered (`closest_existing`), and the kind of system it came up in (`system_class`); its body says why. Treat all of it as the suggester's view, not settled: the format is in `proposals/README.md`. Read the PR's Discussion too when there is one; others may have added cases or objections. Then confirm the concept and category with the user as below, and carry on: Phase 1 still runs.
+
+**From scratch.** Start by pinning two things:
 
 - **The concept.** Ask the user to state the element in one sentence: what disclosure claim does it make? (e.g., "the system does not log biometric input past the session", "an affected person may appeal an automated denial within 30 days to a human adjudicator".)
 - **The target category.** Ask which datachain-type category the element belongs in. If the user names one, accept it. If multiple categories could plausibly fit, **surface the ambiguity and ask the user to choose** — do not silently pick. Use `list_categories` for the active version when the user does not know the category set.
@@ -75,7 +81,7 @@ If `Read`, `Write`, or `Task` is unavailable on the host, log a one-line warning
 
 ### Phase 3 — Draft the YAML fragment
 
-Match the canonical element shape from `api/schemas/ai/2026-04-16-beta/elements/accept_deny.yaml`. Read that file's top-level key set first and copy it verbatim; do not invent keys. Note the canonical locale shape: `title` and `description` are **arrays of `{locale, value}` entries**, not maps from `locale: value`. The validator at `api/src/validator/rules/locales.ts` enforces this shape against the array form.
+Match the canonical element shape of an existing element in the target version (for example `api/schemas/dtpr/2026-09-01-beta/elements/rule_based_logic.yaml`, or any file in that version's `elements/`). Read that file's top-level key set first and copy it verbatim; do not invent keys. Note the canonical locale shape: `title` and `description` are **arrays of `{locale, value}` entries**, not maps from `locale: value`. The validator at `api/src/validator/rules/locales.ts` enforces this shape against the array form.
 
 Before drafting, resolve the active locale list dynamically:
 
@@ -142,15 +148,27 @@ Read `references/comprehension-rubric.md` for the item-by-item criteria and `ref
 
 Copy the block shape verbatim from the template. Capture the `rubric_version` from the rubric's frontmatter and emit it as the `Rubric version:` trailer at the bottom of the block.
 
-### Phase 6 — Emit the `schema:new` handoff
+### Phase 6 — Land the change
 
-Close with the shell command line the user runs next, verbatim:
+How the change lands depends on what it is. Pin the version first: `list_schema_versions` for the element's type, newest first.
+
+**Add, or edit copy (same meaning) — in place on the current beta.** When the newest version of the type is a beta, the change goes into that beta directory. It does not need a new version: a beta is open to additions and copy edits, and a datachain that already pins it keeps validating, because every element id it uses still exists and means the same thing.
+
+Ask the user whether to apply it. On a yes, in their clone (never commit or push; the user reviews the diff and opens the PR):
+
+1. **The element file.** Write `api/schemas/<type>/<beta>/elements/<id>.yaml` with the fields from Phase 3 and **only the `en` rows** of `title` and `description`. Do not write placeholder rows into the file: a placeholder would ship as copy. For an edit, change only the drafted fields.
+2. **The symbol.** Reuse an existing `symbol_id`, or name the new one and hand off to `dtpr-symbol-design`; the user saves the chosen SVG into the beta's `symbols/` themselves.
+3. **The proposal record.** If the change came from a suggestion, `git mv` its file from `proposals/elements/` to `proposals/elements/accepted/`. If it started from scratch, write one there, in the format of `proposals/README.md` with `submitted_via: dtpr-element-design`, so every addition has a record of what was asked and why. A suggestion the maintainers decide against goes to `proposals/elements/declined/` with a closing note instead.
+4. **Translations.** Name the next commands for the other locales the manifest declares: `pnpm --filter ./api schema:translate extract <type>@<beta> --locales <list>` exports the missing strings, `dtpr-translate` (or a translator) fills them, and `pnpm --filter ./api schema:translate apply <type>@<beta>` writes them back. Then add a line to that locale's `summary` in `translations.yaml` saying which strings were added and that they are not yet reviewed.
+5. **Check.** `pnpm --filter ./api schema:validate <type>@<beta>`, then `pnpm test:proposals`. Report what either says.
+
+**Retire, rename, or change what an element means — a new beta.** A datachain that already pins the current beta may use the element; changing it there would break that datachain or change what it says. And when the newest version is **stable**, nothing is edited in place. In both cases close with the handoff line the user runs, verbatim, and do not write files:
 
     pnpm --filter ./api schema:new <type> <YYYY-MM-DD>-beta
 
-Substitute `<type>` with the datachain-type id the target category belongs to (e.g., `ai`) and `<YYYY-MM-DD>` with today's ISO date. This skill does not invoke the CLI and does not modify files under `api/schemas/` — the user runs it and hand-edits the resulting beta directory.
+Substitute `<type>` with the datachain-type id the target category belongs to (e.g., `dtpr`) and `<YYYY-MM-DD>` with today's ISO date. The user runs it and hand-edits the resulting beta directory.
 
-When the proposal exposes category-level concerns (e.g., the drafted element reveals overlap across two existing elements in the target category, or the retirement implies the category itself should be audited), name the sibling skill in the output as a follow-up — `dtpr-category-audit` for coherence questions, `dtpr-datachain-structure` for category-level retirement or datachain-type shape changes. When the user is ready to fill in the placeholder locale rows on the drafted skeleton, hand off to `dtpr-translate`.
+When the proposal exposes category-level concerns (e.g., the drafted element reveals overlap across two existing elements in the target category, or the retirement implies the category itself should be audited), name the sibling skill in the output as a follow-up — `dtpr-category-audit` for coherence questions, `dtpr-datachain-structure` for category-level retirement or datachain-type shape changes. When the change came from a suggestion PR, offer a short reply for its Discussion saying what became of it.
 
 ## Output
 
@@ -179,9 +197,10 @@ Return a Markdown proposal with this structure:
     Rubric version: <date captured from comprehension-rubric.md frontmatter>
 
     ## Next step
+    <in place: the files written or to write, the translation commands, and the checks (Phase 6); or>
     pnpm --filter ./api schema:new <type> <YYYY-MM-DD>-beta
 
-Close by naming any sibling skill the user should hand off to for follow-on work — call out `dtpr-symbol-design` explicitly when a new or redesigned SVG is needed, and `dtpr-translate` when the next step is filling in the placeholder locale rows. Ask whether the user wants to iterate on the title, description, or variables before running the `schema:new` handoff or routing to a sibling.
+Close by naming any sibling skill the user should hand off to for follow-on work — call out `dtpr-symbol-design` explicitly when a new or redesigned SVG is needed, and `dtpr-translate` when the next step is filling in the placeholder locale rows. Ask whether the user wants to iterate on the title, description, or variables before the change lands (Phase 6) or routing to a sibling.
 
 ## Tool reference
 
@@ -196,6 +215,9 @@ Close by naming any sibling skill the user should hand off to for follow-on work
 | Phase 2 | `Read` | Read `INDEX.md` and entry files from the research corpus. |
 | Phase 2 | `Task` | Dispatch a researcher on a corpus miss (optional; degrade gracefully if unavailable). |
 | Phase 2 | `Write` | Write a new corpus entry when the drafting session surfaces a non-obvious insight worth compounding (optional). |
+| Phase 0 | `gh` | Read a suggestion PR's file and Discussion (`gh pr diff`, `gh pr view --comments`). Optional; the user can paste them. |
+| Phase 6 | `list_schema_versions` | Find whether the newest version of the type is a beta (in place) or stable (`schema:new`). |
+| Phase 6 | `Write`, `Bash` | Write the element file and the proposal record, `git mv` an accepted suggestion, run `schema:validate` and `test:proposals`. Only on the user's yes; never commit. |
 | Phase 4 | `get_icon_url` | Optional — resolve the rendered URL for an existing symbol being reused, to confirm the silhouette still fits the disclosure claim. Skip if unnecessary. |
 
 Tool parameter shapes are documented on the MCP itself — see `https://dtpr.io/docs/developers/mcp-server/tools/` for each tool's schema. This skill names tools in workflow order; for exact argument shapes, trust the live tool description.
@@ -204,7 +226,7 @@ Tool parameter shapes are documented on the MCP itself — see `https://dtpr.io/
 
 - **Does not draw the SVG symbol.** Symbol drafting, variants, the local HTML preview, and the final cleaned SVG are produced by `dtpr-symbol-design`. Phase 4 of this skill emits a hand-off line, not markup. The house-style rules and sibling-read protocol live in that sibling's SKILL.md.
 - **Translation is out of scope.** Locale coverage in the YAML fragment is the skeleton only. The English `title` and `description` are drafted; one placeholder row per remaining locale in the active `manifest.locales` is emitted for `dtpr-translate` (or a human translator) to fill in downstream. This skill never recites a hardcoded locale list — the row count tracks whatever the live manifest declares.
-- **Does not modify `api/schemas/` or run `schema:new`.** The YAML fragment and the final `schema:new` line are artifacts the user reviews and applies themselves. The skill never invokes the CLI and never writes into `api/schemas/`.
+- **Writes only in place, only on a yes, and never commits.** An addition or copy edit to the current beta is written as one element file (English rows only) plus its proposal record, after the user agrees; everything else is a `schema:new` handoff the user runs. The skill never runs `schema:new`, never writes a symbol, and never commits or pushes.
 - **Does not audit a category's coherence.** Whole-category reviews (coverage map, overlap pairs, gap list) belong to `dtpr-category-audit`.
 - **Does not critique the datachain-type shape.** Meta-structure questions (which categories exist, required vs optional, category-level retirement) belong to `dtpr-datachain-structure`.
 - **Does not describe an AI system.** Mapping a real system onto existing elements belongs to `dtpr-draft-datachain`. This skill drafts elements the schema lacks; it does not use elements the schema has.

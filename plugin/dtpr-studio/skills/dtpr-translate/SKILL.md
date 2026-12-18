@@ -22,7 +22,7 @@ Translation here is **machine-drafted**. Model output is a starting point for hu
 
 ## Sibling routing
 
-This skill is one of six in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the ask is not about producing non-English text:
+This skill is one of seven in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the ask is not about producing non-English text:
 
 - **`dtpr-element-design`** — the user wants to draft, edit, or retire one element's English `title`/`description`/`symbol`/`variables`. This skill picks up after the English is settled and fills in the other locales.
 - **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or gaps. Translation is downstream of the category audit's proposed changes.
@@ -121,7 +121,7 @@ For locales where the model has weaker quality, append a `# draft only — fluen
 
 ### Phase 5 — Emit the YAML fragment
 
-Use the **canonical array-of-`{locale, value}` shape**. Read `api/schemas/ai/2026-04-16-beta/elements/accept_deny.yaml` once at the start of the workflow if you need to reconfirm the exact key shape; do not invent the `locale: value` map shape used incorrectly in older skill skeletons.
+Use the **canonical array-of-`{locale, value}` shape**. Read an existing element file in the target version (for example `api/schemas/dtpr/2026-09-01-beta/elements/rule_based_logic.yaml`) once at the start of the workflow if you need to reconfirm the exact key shape; do not invent the `locale: value` map shape used incorrectly in older skill skeletons.
 
 For an element translation, emit the full `title:` and `description:` arrays (or only the changed locale rows when the user asked for an in-place patch). Example shape:
 

@@ -24,7 +24,7 @@ Three working definitions drive the audit:
 
 ## Sibling routing
 
-This skill is one of six in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the scope does not match one category's element collection:
+This skill is one of seven in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the scope does not match one category's element collection:
 
 - **`dtpr-datachain-structure`** — the user wants to critique or change the datachain-type shape itself: which categories exist, required vs optional, a category-level retire-or-split proposal, the `manifest.locales` allow-list. If the audit here concludes the whole category should be retired or split, hand off there.
 - **`dtpr-element-design`** — the user wants to draft one specific new element's title, description, symbol direction, or variables. This skill flags gaps and proposes additions at a summary level; drafting the full element body belongs to the sibling.
