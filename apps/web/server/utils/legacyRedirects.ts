@@ -17,7 +17,7 @@ export interface LegacyRequest {
   method: string
   accept: string
   // The plugin versions /skills/<plugin>/<version>/ is built for. Older
-  // downloads (dtpr.ai's, and this site's before the 1.0.0 split, at
+  // downloads (dtpr.ai's, and this site's before the 1.1.0 split, at
   // /skills/<version>/) are not rebuilt.
   skillsVersions: SkillsVersions
 }
@@ -92,7 +92,7 @@ const SECTION_INDEXES: Record<string, string> = {
   '/docs/developers/rest-api': '/docs/developers/rest-api/overview',
 }
 
-// Skills that moved to the dtpr-studio plugin in 1.0.0, and skills renamed.
+// Skills that moved to the dtpr-studio plugin in 1.1.0, and skills renamed.
 const STUDIO_SKILLS = new Set([
   'dtpr-category-audit',
   'dtpr-datachain-structure',

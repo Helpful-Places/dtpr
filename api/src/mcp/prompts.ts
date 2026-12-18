@@ -55,8 +55,8 @@ function toDef(p: BundledPrompt): PromptDef {
  * current name. Not listed by `prompts/list`. MCP clients call prompts by
  * name, so a renamed skill keeps its old name for one plugin release.
  *
- * - `dtpr-describe-system` became `dtpr-draft-datachain` in plugin 1.0.0.
- *   Remove in plugin 2.0.0 (1.0.0 and 1.1.0 ship together). */
+ * - `dtpr-describe-system` became `dtpr-draft-datachain` in plugin 1.1.0.
+ *   Remove in plugin 2.0.0. */
 export const PROMPT_ALIASES: Readonly<Record<string, string>> = {
   'dtpr-describe-system': 'dtpr-draft-datachain',
 }

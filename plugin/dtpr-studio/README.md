@@ -58,7 +58,7 @@ Claude Code is the host this plugin is built for: the full loop needs `Read`, `W
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). The skills' history before the 1.0.0 split is in `plugin/dtpr/CHANGELOG.md`.
+See [CHANGELOG.md](CHANGELOG.md). The skills' history before the 1.1.0 split is in `plugin/dtpr/CHANGELOG.md`.
 
 ## Licence
 

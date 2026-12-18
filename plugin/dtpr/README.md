@@ -88,7 +88,7 @@ Clarable validates and resolves every datachain against `api.dtpr.io` itself; it
 | MCP tools time out or return 5xx | Hit `https://api.dtpr.io/healthz` — it should return `{"ok":true,…}`. If not, the upstream API is down. |
 | Skills don't trigger on expected prompts | `/plugin list` should show `dtpr`. If it does, try an explicit phrasing like "use `dtpr-draft-datachain` for …". |
 | Validation errors reference an unknown element id | Ask the skill to re-list elements (`list_elements`) before constructing the datachain. Skills are instructed to only use returned IDs, but an agent can drift under pressure. |
-| A skill named `dtpr-describe-system` still appears | It is the pre-1.0.0 name, from a copy uploaded by hand. Replace it with `dtpr-draft-datachain`. |
+| A skill named `dtpr-describe-system` still appears | It is the pre-1.1.0 name, from a copy uploaded by hand. Replace it with `dtpr-draft-datachain`. |
 
 ## What the plugin is not
 
@@ -97,7 +97,7 @@ Clarable validates and resolves every datachain against `api.dtpr.io` itself; it
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes. 1.1.0 adds `dtpr-suggest-element`. 1.0.0 splits the maintainer skills into `dtpr-studio` and renames `dtpr-describe-system` to `dtpr-draft-datachain`.
+See [CHANGELOG.md](CHANGELOG.md) for release notes. 1.1.0 splits the maintainer skills into `dtpr-studio`, renames `dtpr-describe-system` to `dtpr-draft-datachain`, and adds `dtpr-suggest-element`.
 
 ## Licence
 

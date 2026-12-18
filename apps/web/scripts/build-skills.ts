@@ -15,7 +15,7 @@
  *
  * Outputs land under `apps/web/public/skills/<plugin>/<version>/` and are
  * served from `dtpr.io/skills/<plugin>/<version>/...` once the site
- * deploys. Downloads from before the 1.0.0 split, at /skills/<version>/,
+ * deploys. Downloads from before the 1.1.0 split, at /skills/<version>/,
  * redirect to them (server/utils/legacyRedirects.ts).
  *
  * Zips are written by the dependency-free ZIP writer in `lib/zip.ts`,

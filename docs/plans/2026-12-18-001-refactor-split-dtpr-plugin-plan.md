@@ -148,6 +148,8 @@ submitted_via: dtpr-suggest-element/1.0.0
 - `apps/web/content/docs/developers/7.changelog.md` and both plugin `CHANGELOG.md`s get the 1.0.0 entries, including a migration note: "`dtpr` no longer includes the schema-tier skills; install `dtpr-studio` from a clone."
 - After merge, run `pnpm sync:plugin` so the Teams/Enterprise mirror gets 1.0.0.
 
+**Versions.** PRs A–C shipped as one PR, so the intermediate versions (`dtpr` 1.0.0, `dtpr-studio` 1.0.0 and 1.0.1) were folded: both plugins release as 1.1.0, with one changelog entry each.
+
 ## PR sequence
 
 1. **PR A: split.** Phases 1, 2 and 5, with no new skill, so it can be reviewed as moves and rewrites. `dtpr` 1.0.0 and `dtpr-studio` 1.0.0.
