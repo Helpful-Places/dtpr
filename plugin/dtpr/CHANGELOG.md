@@ -20,7 +20,7 @@
 
 ### Breaking
 
-- **`dtpr-describe-system` is renamed `dtpr-draft-datachain`.** The name says what it produces, and that it is a draft a person reviews. Its description keeps "describe this AI system" and the other phrasings people use, so routing is unchanged. `api.dtpr.io` still answers the MCP prompt `dtpr-describe-system` until 1.1.0. Copies uploaded by hand (a Claude.ai organization, Claude Desktop) don't update themselves: replace them with the 1.0.0 download.
+- **`dtpr-describe-system` is renamed `dtpr-draft-datachain`.** The name says what it produces, and that it is a draft a person reviews. Its description keeps "describe this AI system" and the other phrasings people use, so routing is unchanged. `api.dtpr.io` still answers the MCP prompt `dtpr-describe-system` until 2.0.0. Copies uploaded by hand (a Claude.ai organization, Claude Desktop) don't update themselves: replace them with the 1.0.0 download.
 - **`dtpr-datachain-structure`, `dtpr-category-audit`, `dtpr-element-design`, `dtpr-symbol-design` and `dtpr-translate` move to `dtpr-studio`**, with the research corpus. Maintainers install it from a clone of the repository: `/plugin marketplace add ./`, then `/plugin install dtpr-studio`.
 
 ### Changed

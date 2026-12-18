@@ -56,7 +56,7 @@ function toDef(p: BundledPrompt): PromptDef {
  * name, so a renamed skill keeps its old name for one plugin release.
  *
  * - `dtpr-describe-system` became `dtpr-draft-datachain` in plugin 1.0.0.
- *   Remove after 1.1.0 ships. */
+ *   Remove in plugin 2.0.0 (1.0.0 and 1.1.0 ship together). */
 export const PROMPT_ALIASES: Readonly<Record<string, string>> = {
   'dtpr-describe-system': 'dtpr-draft-datachain',
 }
