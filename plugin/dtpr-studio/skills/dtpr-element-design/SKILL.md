@@ -1,6 +1,6 @@
 ---
 name: dtpr-element-design
-description: Brainstorm one proposed DTPR (Digital Trust for Places and Routines) element — add, edit, or retire — and produce a YAML fragment skeleton (one row per locale the active manifest declares, English drafted, the rest placeholders), variables when needed, inline Comprehension check, and a `schema:new` handoff. Use whenever a user wants to design, draft, rename, or retire a single element rather than audit a whole category or critique the datachain-type. Triggers on phrases like "propose a new element", "how would DTPR describe X", "draft an element for Y", "retire the cloud_storage element", "replace the X element with something better", "brainstorm a new element for LLM hallucination". Hands off to `dtpr-symbol-design` for the SVG icon step. See also — `dtpr-describe-system`, `dtpr-category-audit`, `dtpr-datachain-structure`, `dtpr-comprehension-audit`, `dtpr-translate`.
+description: Brainstorm one proposed DTPR (Digital Trust for Places and Routines) element — add, edit, or retire — and produce a YAML fragment skeleton (one row per locale the active manifest declares, English drafted, the rest placeholders), variables when needed, inline Comprehension check, and a `schema:new` handoff. Use whenever a user wants to design, draft, rename, or retire a single element rather than audit a whole category or critique the datachain-type. Triggers on phrases like "propose a new element", "how would DTPR describe X", "draft an element for Y", "retire the cloud_storage element", "replace the X element with something better", "brainstorm a new element for LLM hallucination". Hands off to `dtpr-symbol-design` for the SVG icon step. See also — `dtpr-draft-datachain`, `dtpr-category-audit`, `dtpr-datachain-structure`, `dtpr-comprehension-audit`, `dtpr-translate`.
 ---
 
 # Design one DTPR element
@@ -19,15 +19,15 @@ Locale coverage for `title` and `description` is **skeleton only** — the fragm
 
 ## Sibling routing
 
-This skill is one of eight peers in the DTPR authoring studio. Route elsewhere when the ask is not about drafting, editing, or retiring one element:
+This skill is one of six in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the ask is not about drafting, editing, or retiring one element:
 
 - **`dtpr-symbol-design`** — the user wants to design, redesign, or iterate on the SVG symbol itself rather than the element's YAML. This skill hands off to it for the icon step (see Phase 4); when a session is purely about the icon, route there directly.
-- **`dtpr-describe-system`** — the user wants to document a real AI system against the existing taxonomy. Do not draft new elements for systems that can already be described with today's elements.
+- **`dtpr-draft-datachain`** (in the `dtpr` plugin, for deployers) — the user wants to document a real AI system against the existing taxonomy. Do not draft new elements for systems that can already be described with today's elements.
 - **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or missing elements. Element design drafts one element at a time; a whole-category review belongs to the sibling.
 - **`dtpr-datachain-structure`** — the user wants to critique or change the datachain-type shape itself (which categories exist, required vs optional, category-level retirement, the `manifest.locales` allow-list). Element-level edits that imply category-level change should hand off to this sibling.
 - **`dtpr-comprehension-audit`** — the user wants to grade existing content without proposing changes. This skill produces proposals; pure grading belongs to the sibling.
 - **`dtpr-translate`** — the user wants the non-English locale rows in the drafted skeleton filled in. This skill drafts only the English row and leaves placeholders for the rest; translation belongs to the sibling and reads the active locale list dynamically from `get_schema`.
-- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
+- **`dtpr-publish`** (in the `dtpr` plugin) — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
 When a drafting session surfaces a gap that a sibling should address — an element proposal that exposes category overlap, a retirement that implies the category itself should be retired, a session that pivots to icon refinement, a need to fill in non-English locales after the English is settled — name the sibling in the output and hand the user the next step.
 
@@ -59,7 +59,7 @@ Do not proceed to drafting while an unresolved collision stands. A YAML fragment
 
 ### Phase 2 — Corpus lookup
 
-Read `plugin/dtpr/research/INDEX.md` and filter rows whose `applicability_tags` share at least one tag with your query. Typical element-level tags:
+Read `plugin/dtpr-studio/research/INDEX.md` and filter rows whose `applicability_tags` share at least one tag with your query. Typical element-level tags:
 
 - `element:<id>` — prior research on the exact element (most useful for edit/retire proposals).
 - `category:<id>` — category-level context for the target category.
@@ -69,7 +69,7 @@ Read `plugin/dtpr/research/INDEX.md` and filter rows whose `applicability_tags` 
 
 When one or more hits match, read the top entry file (highest `authority_tier`, newest `date_accessed` as tiebreak) and cite it in the drafting rationale. When the hit is past its `recheck_after`, mark the citation STALE in output.
 
-On a miss, try to dispatch a researcher via the `Task` tool (e.g., `best-practices-researcher` or `web-researcher`) with a tight query scoped to the concept and any named framework or standard the user mentioned. If `Task` succeeds, the skill (not the sub-agent) writes a new corpus entry at `plugin/dtpr/research/YYYY-MM-DDThhmm-<slug>.md` with required frontmatter and appends one row to `INDEX.md`.
+On a miss, try to dispatch a researcher via the `Task` tool (e.g., `best-practices-researcher` or `web-researcher`) with a tight query scoped to the concept and any named framework or standard the user mentioned. If `Task` succeeds, the skill (not the sub-agent) writes a new corpus entry at `plugin/dtpr-studio/research/YYYY-MM-DDThhmm-<slug>.md` with required frontmatter and appends one row to `INDEX.md`.
 
 If `Read`, `Write`, or `Task` is unavailable on the host, log a one-line warning in the output ("no corpus entry; research would help here") and continue. Do not hard-fail on corpus malformation or a missing `INDEX.md` — treat it as an empty corpus.
 
@@ -138,7 +138,7 @@ This skill does not draw SVGs and does not hold the house-style rules — those 
 
 ### Phase 5 — Inline Comprehension check
 
-Read `plugin/dtpr/references/comprehension-rubric.md` for the item-by-item criteria and `plugin/dtpr/references/comprehension-block-template.md` for the exact block shape. Grade the drafted YAML fragment against the rubric, item by item, producing one verdict (pass / fail / partial / n/a) and a one-line reason per item. Mark items **n/a** with a reason when they genuinely do not apply (e.g., variable-substitution clarity on a static-claim element, or symbol legibility when the symbol is being designed by `dtpr-symbol-design` in a follow-up).
+Read `references/comprehension-rubric.md` for the item-by-item criteria and `references/comprehension-block-template.md` for the exact block shape. Grade the drafted YAML fragment against the rubric, item by item, producing one verdict (pass / fail / partial / n/a) and a one-line reason per item. Mark items **n/a** with a reason when they genuinely do not apply (e.g., variable-substitution clarity on a static-claim element, or symbol legibility when the symbol is being designed by `dtpr-symbol-design` in a follow-up).
 
 Copy the block shape verbatim from the template. Capture the `rubric_version` from the rubric's frontmatter and emit it as the `Rubric version:` trailer at the bottom of the block.
 
@@ -207,4 +207,4 @@ Tool parameter shapes are documented on the MCP itself — see `https://dtpr.io/
 - **Does not modify `api/schemas/` or run `schema:new`.** The YAML fragment and the final `schema:new` line are artifacts the user reviews and applies themselves. The skill never invokes the CLI and never writes into `api/schemas/`.
 - **Does not audit a category's coherence.** Whole-category reviews (coverage map, overlap pairs, gap list) belong to `dtpr-category-audit`.
 - **Does not critique the datachain-type shape.** Meta-structure questions (which categories exist, required vs optional, category-level retirement) belong to `dtpr-datachain-structure`.
-- **Does not describe an AI system.** Mapping a real system onto existing elements belongs to `dtpr-describe-system`. This skill drafts elements the schema lacks; it does not use elements the schema has.
+- **Does not describe an AI system.** Mapping a real system onto existing elements belongs to `dtpr-draft-datachain`. This skill drafts elements the schema lacks; it does not use elements the schema has.

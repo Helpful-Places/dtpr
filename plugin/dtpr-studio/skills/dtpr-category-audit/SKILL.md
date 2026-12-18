@@ -1,6 +1,6 @@
 ---
 name: dtpr-category-audit
-description: Audit one DTPR (Digital Trust for Places and Routines) category's element collection for coherence, overlap, and gaps. Use whenever a user scopes a question to a single category — its completeness, whether two elements overlap, whether a concept is missing, or whether the category lands well for a specific scenario. Triggers on phrases like "does DTPR cover", "what's missing from the schema", "accountable deep-dive", "is the ai__risks_mitigation category complete", "audit this category", "elements overlap in DTPR's X category", "gaps in ai__decision", or any request to grade one category's element inventory. Produces audit findings with a coverage map, overlap pairs, gap list, proposed element additions/edits/retirements, an inline Comprehension check, and a `schema:new` handoff. See also — `dtpr-element-design`, `dtpr-datachain-structure`, `dtpr-describe-system`, `dtpr-comprehension-audit`, `dtpr-translate`.
+description: Audit one DTPR (Digital Trust for Places and Routines) category's element collection for coherence, overlap, and gaps. Use whenever a user scopes a question to a single category — its completeness, whether two elements overlap, whether a concept is missing, or whether the category lands well for a specific scenario. Triggers on phrases like "does DTPR cover", "what's missing from the schema", "accountable deep-dive", "is the ai__risks_mitigation category complete", "audit this category", "elements overlap in DTPR's X category", "gaps in ai__decision", or any request to grade one category's element inventory. Produces audit findings with a coverage map, overlap pairs, gap list, proposed element additions/edits/retirements, an inline Comprehension check, and a `schema:new` handoff. See also — `dtpr-element-design`, `dtpr-datachain-structure`, `dtpr-draft-datachain`, `dtpr-comprehension-audit`, `dtpr-translate`.
 ---
 
 # Audit one DTPR category
@@ -24,14 +24,14 @@ Three working definitions drive the audit:
 
 ## Sibling routing
 
-This skill is one of eight peers in the DTPR authoring studio. Route elsewhere when the scope does not match one category's element collection:
+This skill is one of six in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the scope does not match one category's element collection:
 
 - **`dtpr-datachain-structure`** — the user wants to critique or change the datachain-type shape itself: which categories exist, required vs optional, a category-level retire-or-split proposal, the `manifest.locales` allow-list. If the audit here concludes the whole category should be retired or split, hand off there.
 - **`dtpr-element-design`** — the user wants to draft one specific new element's title, description, symbol direction, or variables. This skill flags gaps and proposes additions at a summary level; drafting the full element body belongs to the sibling.
-- **`dtpr-describe-system`** — the user wants to turn a described AI system into a validated datachain instance. "Describe X as a datachain" belongs there, even when the system lands mostly in one category.
+- **`dtpr-draft-datachain`** (in the `dtpr` plugin, for deployers) — the user wants to turn a described AI system into a validated datachain instance. "Describe X as a datachain" belongs there, even when the system lands mostly in one category.
 - **`dtpr-comprehension-audit`** — the user only wants to grade existing content against the comprehension rubric, with no schema edits. The inline Comprehension check this skill emits is first-pass; for a standalone deeper grade, route there.
 - **`dtpr-translate`** — the user wants to fill in non-English locale rows on the category's `name`/`description` or on the elements proposed in this audit. Translation is downstream of the audit's English-side decisions and reads the active locale list dynamically from `get_schema`.
-- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
+- **`dtpr-publish`** (in the `dtpr` plugin) — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
 When the audit surfaces work that belongs to a sibling (a single gap that dominates the list, a category-level retirement, a comprehension-only follow-up, a translation pass after the English settles), name the sibling in the proposal's closing handoff.
 
@@ -75,7 +75,7 @@ Flag pairs whose descriptions converge. A flagged pair is a candidate for merge,
 
 ### Phase 3 — Corpus lookup for this category
 
-Read `plugin/dtpr/research/INDEX.md` and filter rows whose `applicability_tags` share at least one tag with your query. Typical tag patterns for a category audit:
+Read `plugin/dtpr-studio/research/INDEX.md` and filter rows whose `applicability_tags` share at least one tag with your query. Typical tag patterns for a category audit:
 
 - `category:<id>` — notes tied to this specific category (highest-value hit).
 - `concept:<domain>` — the concept family the category covers (e.g., `concept:algorithmic-accountability` for the ai__accountable category).
@@ -84,7 +84,7 @@ Read `plugin/dtpr/research/INDEX.md` and filter rows whose `applicability_tags` 
 
 On 1+ hits, read the top row's entry file (highest `authority_tier`, newest `date_accessed` as tiebreak) and cite it in the proposal. When the hit is past its `recheck_after`, mark the citation STALE in output — stale is better than a silent gap.
 
-On a miss, dispatch a researcher via the `Task` tool (e.g., `best-practices-researcher` or `web-researcher`) scoped tightly to the category's domain and the risks or scenarios you want coverage evidence for. When `Task` returns, the skill (not the sub-agent) writes a new entry at `plugin/dtpr/research/YYYY-MM-DDThhmm-<slug>.md` with required frontmatter and appends one row to `INDEX.md` — but only when the synthesis is a non-obvious insight worth compounding. A one-off observation that restates what any practitioner already knows does not deserve a corpus write.
+On a miss, dispatch a researcher via the `Task` tool (e.g., `best-practices-researcher` or `web-researcher`) scoped tightly to the category's domain and the risks or scenarios you want coverage evidence for. When `Task` returns, the skill (not the sub-agent) writes a new entry at `plugin/dtpr-studio/research/YYYY-MM-DDThhmm-<slug>.md` with required frontmatter and appends one row to `INDEX.md` — but only when the synthesis is a non-obvious insight worth compounding. A one-off observation that restates what any practitioner already knows does not deserve a corpus write.
 
 If `Read`, `Write`, or `Task` is unavailable on the host, log a one-line warning in the output ("no corpus entry; research would help here") and continue with first-principles reasoning. Treat a missing or malformed `INDEX.md` as an empty corpus — do not hard-fail.
 
@@ -131,7 +131,7 @@ Keep each bullet terse — one or two sentences of rationale at most. Users edit
 
 ### Phase 6 — Inline Comprehension check
 
-Read `plugin/dtpr/references/comprehension-block-template.md` and `plugin/dtpr/references/comprehension-rubric.md`. Copy the block template shape verbatim and apply the rubric to the proposal and any proposed additions. Grade the text you are handing the user — titles, descriptions, rationale — not the existing shipped elements (those are graded by `dtpr-comprehension-audit` when run standalone).
+Read `references/comprehension-block-template.md` and `references/comprehension-rubric.md`. Copy the block template shape verbatim and apply the rubric to the proposal and any proposed additions. Grade the text you are handing the user — titles, descriptions, rationale — not the existing shipped elements (those are graded by `dtpr-comprehension-audit` when run standalone).
 
 Place the Comprehension check block between the proposal and the `schema:new` handoff. Carry the `Rubric version:` trailer from the rubric's frontmatter.
 
@@ -148,7 +148,7 @@ When the audit surfaces work that belongs to a sibling, recommend it explicitly 
 - A single gap dominates the list → `dtpr-element-design` to draft the new element's full body.
 - The proposal retires or splits the whole category → `dtpr-datachain-structure` for the meta-structure change.
 - The user wants a deeper standalone comprehension pass → `dtpr-comprehension-audit`.
-- The user wants to describe a specific system that hit this category → `dtpr-describe-system`.
+- The user wants to describe a specific system that hit this category → `dtpr-draft-datachain`.
 - The user wants to fill in non-English locale rows on the category or its proposed elements → `dtpr-translate`.
 
 ## Output

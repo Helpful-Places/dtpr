@@ -106,10 +106,11 @@ const commands: Record<string, Command> = {
     return result.ok ? 0 : 1
   },
   'bundle-skills': async (args) => {
-    const opts: { pluginRoot?: string; outputPath?: string } = {}
+    const opts: { pluginRoots?: string[]; outputPath?: string } = {}
     for (let i = 0; i < args.length; i++) {
       const arg = args[i]!
-      if (arg === '--plugin-root' && args[i + 1]) opts.pluginRoot = args[++i]
+      // Repeatable: one --plugin-root per plugin to bundle.
+      if (arg === '--plugin-root' && args[i + 1]) (opts.pluginRoots ??= []).push(args[++i]!)
       else if (arg === '--output-path' && args[i + 1]) opts.outputPath = args[++i]
     }
     const result = await bundleSkillsCmd(opts)
@@ -142,7 +143,7 @@ Commands:
   translate extract <version>    Export fields missing --locales to JSON catalogs for translation
   translate apply <version>      Write filled catalogs back into the YAML sources
   translate status <version>     Check translations.yaml and print per-locale review status
-  bundle-skills                  Regenerate src/mcp/prompts/skills.generated.ts from plugin/dtpr/
+  bundle-skills                  Regenerate src/mcp/prompts/skills.generated.ts from plugin/dtpr*/
 
 Version strings: '<type>@<YYYY-MM-DD>[-beta]' (e.g. 'ai@2026-04-16-beta')
 `)

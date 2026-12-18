@@ -41,7 +41,7 @@
       "prompt": "My GitHub Actions workflow is failing on the lint step. Help me debug it."
     },
     {
-      "id": "cross-sibling:dtpr-describe-system:parking-kiosk",
+      "id": "cross-sibling:dtpr-draft-datachain:parking-kiosk",
       "prompt": "Describe our facial-recognition parking kiosk at the downtown garage as a DTPR datachain."
     },
     {

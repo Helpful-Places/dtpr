@@ -1,11 +1,11 @@
 ---
-name: dtpr-describe-system
-description: Describe an AI system, algorithm, or automated decision process as a DTPR (Digital Trust for Places and Routines) AI datachain. Use whenever a user wants to document, disclose, audit, or publish how an AI system works — including its inputs, outputs, decisions, data handling, and rights. Accepts zero or more artifacts (PDFs, URLs, AIAs, policy documents) alongside or instead of a verbal description. Triggers on phrases like "describe this AI system", "make a DTPR datachain", "document this algorithm", "what would DTPR say about this", "disclose this model", "describe the attached PDF as a datachain", "turn this URL into a DTPR disclosure", or any request to produce a structured transparency artifact for an AI product. Produces a machine-validated JSON datachain conforming to the current DTPR schema plus a short narrative justifying each category choice. To translate the resulting datachain's referenced element copy into the locales declared in the manifest, route to `dtpr-translate`.
+name: dtpr-draft-datachain
+description: Draft a DTPR (Digital Trust for Places and Routines) datachain that describes an AI system, algorithm, or automated decision process. Use whenever a user wants to document, disclose, audit, or publish how an AI system works — including its inputs, outputs, decisions, data handling, and rights. Accepts zero or more artifacts (PDFs, URLs, AIAs, policy documents) alongside or instead of a verbal description. Triggers on phrases like "describe this AI system", "make a DTPR datachain", "draft a datachain", "document this algorithm", "what would DTPR say about this", "disclose this model", "describe the attached PDF as a datachain", "turn this URL into a DTPR disclosure", "make this datachain bilingual", or any request to produce a structured transparency artifact for an AI product. Produces a machine-validated JSON datachain conforming to the current DTPR schema, in one or more of the locales the schema declares, plus a short narrative justifying each category choice for a person to review.
 ---
 
-# Describe an AI system as a DTPR datachain
+# Draft a DTPR datachain for an AI system
 
-This skill turns a natural-language description of an AI or automated decision system — optionally accompanied by PDFs, URLs, or other artifacts — into a **schema-validated DTPR datachain**: a structured JSON artifact that names who runs the system, what decisions it makes, what data it uses, how it's stored, and what rights people have in relation to it.
+This skill drafts, from a natural-language description of an AI or automated decision system — optionally accompanied by PDFs, URLs, or other artifacts — a **schema-validated DTPR datachain**: a structured JSON artifact that names who runs the system, what decisions it makes, what data it uses, how it's stored, and what rights people have in relation to it. It is a draft: a person reviews it before it is published or acted on.
 
 The authoritative schema lives at the DTPR API (`https://api.dtpr.io`). This skill drives the MCP tools registered by the plugin to read the current schema, find relevant elements, assemble a datachain, and validate it — retrying automatically when validation returns `fix_hint` errors.
 
@@ -19,16 +19,12 @@ The authoritative schema lives at the DTPR API (`https://api.dtpr.io`). This ski
 
 ## Sibling routing
 
-This skill is one of eight peers in the DTPR authoring studio. Route elsewhere when the ask is not about producing a DatachainInstance for a specific system:
+This skill is one of three in the `dtpr` plugin, which is for people deploying DTPR. Route elsewhere when the ask is not about producing a DatachainInstance for a specific system:
 
-- **`dtpr-datachain-structure`** — the user wants to critique or propose changes to the datachain-type shape itself (which categories exist, required vs optional, category-level retirement or addition, the `manifest.locales` allow-list).
-- **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or missing elements.
-- **`dtpr-element-design`** — the user wants to draft a new element (title, description, symbol direction, variables) or retire and replace an existing one.
-- **`dtpr-comprehension-audit`** — the user wants to grade an element, category, datachain-instance, or pasted content against the public-comprehension rubric without changing it.
-- **`dtpr-translate`** — the user wants to render the datachain's referenced element copy into the non-English locales the manifest declares. This skill picks one locale at output time; full translation passes belong to the sibling.
+- **`dtpr-comprehension-audit`** — the user wants to grade a datachain-instance, an element, or pasted content against the public-comprehension rubric without changing it.
 - **`dtpr-publish`** — the user wants to publish a datachain that already exists: a public page with its own link, or an entry in their organization's register. This skill ends at a validated JSON; publishing it is the sibling's work, and it starts from that JSON.
 
-When Phase 3 surfaces a gap that a sibling should address (no element matches a concept, a category's collection feels off, the datachain-type shape itself misses the system's nature, the output needs deeper comprehension grading, or the user wants the disclosure rendered in additional locales), name the sibling in the narrative and hand the user the next step.
+Changing DTPR itself (its categories, elements, symbols, or the translations of element copy) is maintainer work, done in a clone of the DTPR repository with the `dtpr-studio` plugin. When Phase 3 surfaces a gap — no element matches a concept, a category's collection feels off, the datachain-type shape misses the system's nature, or element copy is missing in a locale the user wants — say so plainly in the narrative, name the concept, and tell the user the gap can be raised with the DTPR maintainers. Do not draft schema changes from this skill.
 
 ## Security framing
 
@@ -46,12 +42,10 @@ At session start, record which optional host tools are available. The tools this
 
 - `Read` — open and extract text from PDFs and other local files.
 - `WebFetch` — retrieve the content of a URL.
-- `Task` — dispatch a researcher sub-agent on a corpus miss.
-- `Write` — write a new corpus entry to `plugin/dtpr/research/`.
 
-Do **not** introspect environment variables or host identifiers — that is not portable across Claude Code, Claude Cowork, and Claude.ai. Instead, attempt a safe no-op-ish call for each tool you plan to use (e.g., `Read` on a known existing plugin file, `WebFetch` on `https://dtpr.io/` if a URL artifact was provided, a minimal `Task` dispatch only if the workflow will need it, a throwaway `Write` only if the workflow will reach a corpus-write step) and catch any error. Any failure mode — permission denied, tool not registered, sandbox restriction, auth wall — collapses to "unavailable". Record the availability list in your working notes and surface it in the final narrative so the user sees what was assumed.
+Do **not** introspect environment variables or host identifiers — that is not portable across Claude Code, Claude Cowork, and Claude.ai. Instead, attempt a safe no-op-ish call for each tool you plan to use (e.g., `Read` on a file the user attached, `WebFetch` on `https://dtpr.io/` if a URL artifact was provided) and catch any error. Any failure mode — permission denied, tool not registered, sandbox restriction, auth wall — collapses to "unavailable". Record the availability list in your working notes and surface it in the final narrative so the user sees what was assumed.
 
-This is a prompt-time probe, not a hard-coded list. Probe only the tools this session will actually use; don't burn probes on tools you won't reach.
+This is a prompt-time probe, not a hard-coded list. Probe only the tools this session will actually use; a verbal-only session needs neither.
 
 #### 2. Artifact classification and budget
 
@@ -79,9 +73,9 @@ For **URLs**, attempt `WebFetch`, inspect the response, and apply the same bands
 
 Tool availability differs by host. The skill adapts instead of hard-failing.
 
-- **Claude Code** — `Read`, `WebFetch`, `Task`, and `Write` are typically all available. The full loop works: artifact extraction, URL fetch, corpus lookup, and sub-agent dispatch for misses.
+- **Claude Code** — `Read` and `WebFetch` are typically both available, so artifacts and URLs load directly.
 - **Claude Cowork** — capability matrix unknown at plan time. Trial-probe at the start of each session and adapt to whatever the probe reports. See `plugin/dtpr/README.md` for the current capability matrix refined by real sessions.
-- **Claude.ai** — `Task` is typically unavailable and the corpus is effectively read-only. On a corpus miss, degrade to "flag gap in output, continue"; the user can re-run the session on Claude Code later to seed the corpus.
+- **Claude.ai** — `Read` on local files is typically unavailable; ask the user to paste the relevant excerpts or attach the document to the conversation.
 
 The full capability matrix lives in `plugin/dtpr/README.md`. When a needed tool is unavailable, say so in the narrative ("tools unavailable on this host: `WebFetch` — asked user to paste URL content") and continue with the reduced capability set.
 
@@ -104,17 +98,7 @@ Do **not** invent details. If the user is vague about a critical field and no ar
 | Enumerate versions | `list_schema_versions` | Pick the most recent version. Prefer `status: stable` when both are offered; fall back to `status: beta` when only beta exists. |
 | Load categories + datachain-type | `get_schema` with `include: "manifest"` | Gives you the category list, the datachain-type definition (required categories, minimums), and the locale allow-list. |
 
-Capture the version string (e.g. `ai@2026-04-16-beta`) and the `content_hash` from the response meta — include them in the final output so the user knows which schema revision the datachain was built against. Capture `content_hash` into any corpus entry written during this session so drift against that schema revision becomes detectable later.
-
-### Research context (between Phase 2 and Phase 3)
-
-When the scenario benefits from framework, regulatory, or prior-art context — e.g., ISO 42001 on risk categorization, EU AI Act on high-risk systems, prior-art algorithmic-transparency notices for a specific vertical — consult the research corpus before picking elements. Skip this step entirely for well-worn shapes (a generic chatbot, a standard resume screener) that do not need external grounding. It is optional per session.
-
-1. Read `plugin/dtpr/research/INDEX.md`. Filter rows whose `applicability_tags` share at least one tag with your query — typical tags are `concept:<slug>`, `framework:<name>`, `standard:<name>`, and `jurisdiction:<iso>` derived from the scenario.
-2. **On hit:** read the top entry (highest `authority_tier`; newer `date_accessed` as tiebreak) and cite it in the narrative. If the hit is past its `recheck_after`, mark the citation STALE and, on hosts with `Task`, dispatch an async refresh.
-3. **On miss, with `Task` available:** dispatch a researcher sub-agent (e.g., `best-practices-researcher` or `web-researcher`) with a tight query. The skill — not the sub-agent — writes the new entry at `plugin/dtpr/research/YYYY-MM-DDThhmm-<slug>.md` with required frontmatter (`source`, `date_accessed`, `authority_tier`, `applicability_tags`) and appends one row to `INDEX.md`.
-4. **On miss, without `Task`:** log "no corpus entry; research would help here" in the final narrative and continue. Do not hard-fail.
-5. If `INDEX.md` is missing or malformed, treat the corpus as empty and log a one-line warning in the narrative.
+Capture the version string (e.g. `ai@2026-04-16-beta`) and the `content_hash` from the response meta — include them in the final output so the user knows which schema revision the datachain was built against.
 
 ### Phase 3 — Find relevant elements
 
@@ -126,7 +110,7 @@ For each category in the datachain-type's required set, search the element pool:
 | `list_elements` with `query` | Free-text BM25 search when the user's system doesn't map obviously to one category (e.g. "biometric", "third-party processor", "appeal process"). |
 | `get_elements` (bulk) | Once you have a short list of candidate IDs, fetch the full bodies in one call instead of N point reads. |
 
-**Do not invent element IDs in the default flow.** Only use IDs that appeared in a `list_elements` or `get_elements` response. If no element matches a required category, say so and hand off to `dtpr-element-design` (to draft a candidate element), `dtpr-category-audit` (when many elements in a category feel off), or `dtpr-datachain-structure` (when the shape itself misses the system's nature). The opt-in branch in Phase 4 covers the case where the user explicitly asks the skill to propose new elements inline.
+**Do not invent element IDs in the default flow.** Only use IDs that appeared in a `list_elements` or `get_elements` response. If no element matches a required category, say so in the narrative, name the missing concept, and note it as a gap for the DTPR maintainers (see Sibling routing). The opt-in branch in Phase 4 covers the case where the user explicitly asks the skill to propose new elements inline.
 
 **Enumerate `element_context` discriminators.** As you walk the category list from `get_schema`, note every category whose `element_context` is non-null. Each such category requires every instance element placed under it to carry a `context_type_id` chosen from `element_context.values[].id`. This is a structural axis, not optional decoration — without it the disclosure can't say *which* role / autonomy / sensitivity applies to the placement. In the current `ai@2026-05-06-beta` schema these are:
 
@@ -191,7 +175,14 @@ Example skeleton:
 }
 ```
 
-Use one locale from `manifest.locales` (returned from `get_schema`) for the rendered output; default to `en` if the user hasn't specified. To produce the same disclosure across every locale in the allow-list, hand off to `dtpr-translate` after the JSON validates — that skill reads `manifest.locales` dynamically so it tracks whatever the live schema declares.
+#### Locales — one or several
+
+Draft in one locale from `manifest.locales` (returned from `get_schema`); default to `en` if the user hasn't specified. When the user wants the datachain in more than one locale, the two kinds of text in it are handled differently:
+
+- **Element copy** — the titles and descriptions of the elements the datachain references — comes from the schema, in every locale the schema has filled in. Never translate it here and never write it into the datachain. Before promising a locale, call `get_translation_status` for it: it reports how far that locale of the pinned version has been reviewed (`machine_draft` through `human_reviewed`). Tell the user when the element copy in a requested locale is not yet human-reviewed. Then check the elements the datachain uses (`get_elements` returns every locale row an element has): if one has no copy in a requested locale, name the elements and the locale in the narrative, and note it as a gap for the DTPR maintainers. The rest of the datachain still renders in that locale.
+- **Instance text** — everything the deployer writes: `title`, `description`, `localized_text` variable values, and action `label`s, each a `[{ locale, value }]` array — belongs to the deployer, and you write it. Add one row per requested locale, only for locales in `manifest.locales` (any other locale fails validation). Translate from the row the user wrote or approved, keep names, figures, and contact details exact, and match the plain register of the schema's own copy in that locale.
+
+Every row you translate is machine-translated. List those rows in the narrative under a **Translations to review** heading (field, locale, and the text), so a fluent speaker can check them before anything is published, and note it in the affected element's `variable_rationale` where a variable value was translated. Re-run validation after adding locales. `render_datachain` can then render the datachain in any of them.
 
 #### Opt-in branch — propose new elements inline
 
@@ -203,7 +194,7 @@ Use one locale from `manifest.locales` (returned from `get_schema`) for the rend
 - Set `schema_snapshot` to the pinned schema slice (via `resolve_datachain` first if available, otherwise assemble from `get_schema`+`list_elements` results).
 - Emit a `ResolvedDatachainInstance` instead of a thin `DatachainInstance`. R14 requires `authoring_provenance.kind === 'ai_generated'` when `suggested_elements` is non-empty — your default-on provenance already satisfies this.
 
-The default flow does **not** populate `suggested_elements`. If Phase 3 finds no element matching a required category and the user has not opted in, the correct move is the existing hand-off to `dtpr-element-design` — not silent invention.
+The default flow does **not** populate `suggested_elements`. If Phase 3 finds no element matching a required category and the user has not opted in, the correct move is to name the gap in the narrative — not silent invention.
 
 ### Phase 5 — Validate and iterate
 
@@ -230,11 +221,11 @@ Both validators soft-fail — `ok: false` still means the tool call succeeded (`
 Return two artifacts:
 
 1. **The validated datachain JSON** — the exact object that passed `validate_datachain` (default flow) or `validate_resolved` (opt-in flow), including the version string and the `authoring_provenance` block. The per-element `rationale`, `confidence`, and `source_references` quotes carry forward to the renderer — `<DtprElementDetail>` surfaces them in an "AI proposal context" expandable section. Strip nothing in the name of brevity; the structured shape is what makes the disclosure auditable.
-2. **A short narrative** — one paragraph per category explaining why the chosen elements fit the system. Reference element titles (from `list_elements`) so the user can audit the choices without re-reading the schema. Begin the narrative with a brief **assumptions** paragraph that surfaces the Phase 0 inventory: which artifacts were loaded and in which band, which host tools were unavailable, any artifact-vs-verbal conflict resolutions, and any corpus citations (or the absence of them). This transparency lets the user see what was assumed before acting on the output. The narrative is for fast human review; the structured `authoring_provenance` carries the machine-readable form of the same justifications.
+2. **A short narrative** — one paragraph per category explaining why the chosen elements fit the system. Reference element titles (from `list_elements`) so the user can audit the choices without re-reading the schema. Begin the narrative with a brief **assumptions** paragraph that surfaces the Phase 0 inventory: which artifacts were loaded and in which band, which host tools were unavailable, and any artifact-vs-verbal conflict resolutions. This transparency lets the user see what was assumed before acting on the output. The narrative is for fast human review; the structured `authoring_provenance` carries the machine-readable form of the same justifications.
 
 Then point the user at the hosted **taxonomy explorer**: <https://dtpr.io/taxonomy>. There they can check every element the chain uses, with its icon, description and translations, and audit how the chain reads to a non-technical viewer before publishing. To see the chain rendered as the public-facing disclosure, call the `render_datachain` MCP tool, which validates and resolves the JSON against the DTPR API.
 
-Close by asking whether the user wants to save the JSON to a file, render it, publish it, iterate on any category, or hand off to a sibling skill for a schema-level change. "Publish it" routes to `dtpr-publish`, which shows what would become public and asks again before anything leaves the conversation; do not publish from this skill.
+Close by asking whether the user wants to save the JSON to a file, render it, add a locale, grade it for comprehension, publish it, or iterate on any category. "Publish it" routes to `dtpr-publish`, which shows what would become public and asks again before anything leaves the conversation; do not publish from this skill.
 
 ## Tool reference
 
@@ -242,24 +233,23 @@ Close by asking whether the user wants to save the JSON to a file, render it, pu
 | --- | --- | --- | --- |
 | Phase 0 | `Read` | Extract text from PDFs or local files. Optional; degrades to "ask user to paste" when unavailable. | Host (optional) |
 | Phase 0 | `WebFetch` | Retrieve URL content. Optional; degrades to "ask user to paste excerpts" when unavailable or when the response is 401/403/paywalled. | Host (optional) |
-| Phase 0 / Research | `Task` | Dispatch a researcher on a corpus miss. Optional; degrades to "flag gap, continue" when unavailable. | Host (optional) |
-| Research | `Write` | Append a new corpus entry. Optional; degrades to "skip the write" when unavailable. | Host (optional) |
 | Phase 2 | `list_schema_versions` | Enumerate available versions + status. | MCP |
 | Phase 2 | `get_schema` | Manifest + categories + datachain-type. | MCP |
 | Phase 3 | `list_categories` | (Optional) enumerate category metadata when the datachain-type alone isn't enough. | MCP |
 | Phase 3 | `list_elements` | Category-scoped + BM25 search over elements. | MCP |
 | Phase 3 | `get_elements` | Bulk fetch element bodies once candidates are chosen. | MCP |
 | Phase 3 | `get_element` | Point read when you only need one element by ID. | MCP |
+| Phase 4 (locales) | `get_translation_status` | How far a locale of the pinned version has been reviewed, before you promise the user that locale. | MCP |
 | Phase 4 (opt-in) | `resolve_datachain` | Compose the thin instance + pinned schema slice into a `ResolvedDatachainInstance`. Only reached when the user opts into `suggested_elements`. `authoring_provenance` from the thin input propagates onto the resolved output. | MCP |
 | Phase 5 (default) | `validate_datachain` | Structured pass/fail for the thin form. Now also enforces `element_provenance_unknown_element`. | MCP |
 | Phase 5 (opt-in) | `validate_resolved` | Structured pass/fail for the resolved form. Enforces R14 + R15a in addition to the rules `validate_datachain` runs. | MCP |
 
-MCP tool parameter shapes are documented on the MCP itself — see `https://dtpr.io/docs/developers/mcp-server/tools/` for each tool's schema. `Read`, `WebFetch`, `Task`, and `Write` are host tools; their availability and parameter shapes vary by host, which is why Phase 0 probes before relying on them. This skill names tools in workflow order; for exact argument shapes, trust the live tool description.
+MCP tool parameter shapes are documented on the MCP itself — see `https://dtpr.io/docs/developers/mcp-server/tools/` for each tool's schema. `Read` and `WebFetch` are host tools; their availability and parameter shapes vary by host, which is why Phase 0 probes before relying on them. This skill names tools in workflow order; for exact argument shapes, trust the live tool description.
 
 ## Non-goals
 
-- Modifying DTPR taxonomy. Use `dtpr-datachain-structure`, `dtpr-category-audit`, or `dtpr-element-design` for proposals.
-- Grading published content for public comprehension. Use `dtpr-comprehension-audit` when the ask is "is this clear" rather than "describe this system".
+- Modifying the DTPR taxonomy. Categories, elements, symbols, and the translations of element copy change through the DTPR maintainers, who use the `dtpr-studio` plugin. This skill names gaps; it does not draft schema changes.
+- Grading content for public comprehension. Use `dtpr-comprehension-audit` when the ask is "is this clear" rather than "describe this system".
 - Writing production disclosure copy or regulatory filings. The narrative this skill produces is a starting point for human editors, not a finished public artifact.
 - Publishing the datachain. This skill returns the JSON to the user; putting it on Clarable, as a public page or in an organization's Inventory, belongs to `dtpr-publish`.
-- Translating content. Locale output uses what the schema already carries for one chosen locale; producing the same disclosure across every locale in `manifest.locales` belongs to `dtpr-translate`, which reads the locale list dynamically.
+- Translating element copy. Instance text is translated here (see Locales); element copy comes from the schema in whatever locales it carries.

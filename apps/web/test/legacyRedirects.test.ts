@@ -10,7 +10,7 @@ function go(url: string, init: Partial<LegacyRequest> = {}) {
     search: u.search,
     method: 'GET',
     accept: 'text/html',
-    skillsVersion: '0.3.3',
+    skillsVersions: { 'dtpr': '1.0.0', 'dtpr-studio': '1.0.0' },
     ...init,
   })
 }
@@ -74,7 +74,8 @@ test('dtpr.ai pages, with or without the locale prefix', () => {
   assert.equal(to('https://dtpr.ai/en/rest/icons'), 'https://dtpr.io/docs/developers/rest-api/icons')
   assert.equal(to('https://dtpr.ai/en/icons'), 'https://dtpr.io/docs/developers/icons')
   assert.equal(to('https://dtpr.ai/en/icons/urls'), 'https://dtpr.io/docs/developers/icons/urls')
-  assert.equal(to('https://dtpr.ai/en/plugin/skills/describe-system'), 'https://dtpr.io/docs/developers/agent-skills/skills/describe-system')
+  assert.equal(to('https://dtpr.ai/en/plugin/skills/describe-system'), 'https://dtpr.io/docs/developers/agent-skills/skills/draft-datachain')
+  assert.equal(to('https://dtpr.ai/en/plugin/skills/element-design'), 'https://dtpr.io/docs/developers/agent-skills/skills/element-design')
   assert.equal(to('https://dtpr.ai/en/concepts/subchains'), 'https://dtpr.io/docs/concepts#subchain')
   assert.equal(to('https://dtpr.ai/fr/cite'), 'https://dtpr.io/docs/cite')
   assert.equal(to('https://dtpr.ai/en/tools/datachain'), 'https://dtpr.io/docs/developers/mcp-server/tools/render-datachain')
@@ -94,12 +95,25 @@ test('dtpr.ai taxonomy', () => {
 })
 
 test('dtpr.ai downloads and the MCP endpoint', () => {
-  assert.equal(to('https://dtpr.ai/skills/0.3.2/dtpr-skills.zip'), 'https://dtpr.io/skills/0.3.3/dtpr-skills.zip')
+  assert.equal(to('https://dtpr.ai/skills/0.3.2/dtpr-skills.zip'), 'https://dtpr.io/skills/dtpr/1.0.0/dtpr-skills.zip')
+  assert.equal(to('https://dtpr.ai/skills/0.3.2/dtpr-describe-system.skill'), 'https://dtpr.io/skills/dtpr/1.0.0/dtpr-draft-datachain.skill')
+  assert.equal(to('https://dtpr.ai/skills/0.3.2/dtpr-translate.skill'), 'https://dtpr.io/skills/dtpr-studio/1.0.0/dtpr-translate.skill')
   assert.equal(to('https://dtpr.ai/skills/manifest.json'), 'https://dtpr.io/skills/manifest.json')
   assert.equal(to('https://dtpr.ai/figma-plugin/0.2.0/dtpr-figma-plugin.zip'), 'https://dtpr.io/figma-plugin/0.2.0/dtpr-figma-plugin.zip')
   assert.equal(to('https://dtpr.ai/dtpr-for-ai.bib'), 'https://dtpr.io/dtpr.bib')
   assert.deepEqual(go('https://dtpr.ai/mcp', { method: 'POST' }), { location: 'https://api.dtpr.io/mcp', status: 308, cors: true })
   assert.equal(to('https://dtpr.ai/mcp', { accept: 'text/event-stream' }), 'https://api.dtpr.io/mcp')
+})
+
+test('skill downloads and pages from before the plugin split', () => {
+  assert.equal(to('https://dtpr.io/skills/0.5.0/dtpr-skills.zip'), '/skills/dtpr/1.0.0/dtpr-skills.zip')
+  assert.equal(to('https://dtpr.io/skills/0.5.0/dtpr-describe-system.skill'), '/skills/dtpr/1.0.0/dtpr-draft-datachain.skill')
+  assert.equal(to('https://dtpr.io/skills/0.5.0/dtpr-publish.skill'), '/skills/dtpr/1.0.0/dtpr-publish.skill')
+  assert.equal(to('https://dtpr.io/skills/0.5.0/dtpr-comprehension-audit.skill'), '/skills/dtpr/1.0.0/dtpr-comprehension-audit.skill')
+  assert.equal(to('https://dtpr.io/skills/0.5.0/dtpr-element-design.skill'), '/skills/dtpr-studio/1.0.0/dtpr-element-design.skill')
+  assert.equal(go('https://dtpr.io/skills/dtpr/1.0.0/dtpr-skills.zip'), null)
+  assert.equal(go('https://dtpr.io/skills/manifest.json'), null)
+  assert.equal(to('https://dtpr.io/docs/developers/agent-skills/skills/describe-system'), '/docs/developers/agent-skills/skills/draft-datachain')
 })
 
 test('docs.dtpr.io', () => {
@@ -124,6 +138,6 @@ test('unknown legacy paths land on the docs instead of a 404', () => {
 test('never redirects off-site through a protocol-relative path', () => {
   assert.equal(go('https://dtpr.io/fr//attacker.example')?.location, '/attacker.example')
   assert.equal(go('https://dtpr.io/fr/%5Cattacker.example')?.location, '/%5Cattacker.example')
-  assert.equal(resolveLegacyRedirect({ host: 'dtpr.io', path: '/fr/\\attacker.example', search: '', method: 'GET', accept: '', skillsVersion: '0.3.3' })?.location, '/attacker.example')
+  assert.equal(resolveLegacyRedirect({ host: 'dtpr.io', path: '/fr/\\attacker.example', search: '', method: 'GET', accept: '', skillsVersions: { 'dtpr': '1.0.0', 'dtpr-studio': '1.0.0' } })?.location, '/attacker.example')
   assert.equal(to('https://www.dtpr.io//attacker.example'), 'https://dtpr.io/attacker.example')
 })

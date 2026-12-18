@@ -78,7 +78,7 @@ Columns: `slug | title | applicability_tags | authority_tier | date_accessed | r
 
 ## Validation
 
-`node plugin/dtpr/evals/verify.mjs` checks:
+`node plugin/verify.mjs` checks:
 
 - Every entry filename matches the slug convention.
 - Every entry has required frontmatter with valid ISO dates and a closed `authority_tier` enum.

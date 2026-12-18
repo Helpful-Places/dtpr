@@ -1,6 +1,6 @@
 ---
 name: dtpr-translate
-description: Translate DTPR (Digital Trust for Places and Routines) content — an element's title/description, a category's name/description, a datachain-type's name, or a pasted English fragment — into the locales the active schema manifest declares. Use whenever a user wants to fill in missing locales on an existing element/category, draft translations alongside a new element, or ask which locales DTPR currently supports. Triggers on phrases like "translate this element", "fill in the missing locales", "localize this category description", "draft the Spanish for this element", "translate to all supported locales", or any request for non-English text rather than English-only structural authoring. Produces a YAML fragment in the canonical array-of-`{locale, value}` shape, an inline Comprehension check, and a `schema:new` handoff. See also — `dtpr-element-design`, `dtpr-category-audit`, `dtpr-datachain-structure`, `dtpr-describe-system`, `dtpr-comprehension-audit`.
+description: Translate DTPR (Digital Trust for Places and Routines) content — an element's title/description, a category's name/description, a datachain-type's name, or a pasted English fragment — into the locales the active schema manifest declares. Use whenever a user wants to fill in missing locales on an existing element/category, draft translations alongside a new element, or ask which locales DTPR currently supports. Triggers on phrases like "translate this element", "fill in the missing locales", "localize this category description", "draft the Spanish for this element", "translate to all supported locales", or any request for non-English text rather than English-only structural authoring. Produces a YAML fragment in the canonical array-of-`{locale, value}` shape, an inline Comprehension check, and a `schema:new` handoff. See also — `dtpr-element-design`, `dtpr-category-audit`, `dtpr-datachain-structure`, `dtpr-draft-datachain`, `dtpr-comprehension-audit`.
 ---
 
 # Translate DTPR content into the active locale allow-list
@@ -22,14 +22,14 @@ Translation here is **machine-drafted**. Model output is a starting point for hu
 
 ## Sibling routing
 
-This skill is one of eight peers in the DTPR authoring studio. Route elsewhere when the ask is not about producing non-English text:
+This skill is one of six in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the ask is not about producing non-English text:
 
 - **`dtpr-element-design`** — the user wants to draft, edit, or retire one element's English `title`/`description`/`symbol`/`variables`. This skill picks up after the English is settled and fills in the other locales.
 - **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or gaps. Translation is downstream of the category audit's proposed changes.
 - **`dtpr-datachain-structure`** — the user wants to critique or change the datachain-type shape itself (which categories exist, required vs optional, the `manifest.locales` allow-list itself). Adding or removing a locale is a meta-structure change, not a translation task.
-- **`dtpr-describe-system`** — the user wants a validated DatachainInstance for a specific AI system. This skill does not assemble datachains.
+- **`dtpr-draft-datachain`** (in the `dtpr` plugin, for deployers) — the user wants a validated DatachainInstance for a specific AI system. This skill does not assemble datachains.
 - **`dtpr-comprehension-audit`** — the user wants to grade existing content (including prior translations) against the comprehension rubric without changing it.
-- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
+- **`dtpr-publish`** (in the `dtpr` plugin) — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
 When a translation session surfaces work that belongs to a sibling — a category whose element bodies are all due for fresh translations, an English description that needs an `dtpr-element-design` pass before translation makes sense, a request to change which locales the schema supports — name the sibling in the closing handoff and stop translating.
 
@@ -92,7 +92,7 @@ When the target is pasted content, skip this phase and use what the user handed 
 
 ### Phase 3 — Corpus lookup
 
-Read `plugin/dtpr/research/INDEX.md` and filter rows whose `applicability_tags` share at least one tag with your query. Useful tags for translation:
+Read `plugin/dtpr-studio/research/INDEX.md` and filter rows whose `applicability_tags` share at least one tag with your query. Useful tags for translation:
 
 - `element:<id>` or `category:<id>` — prior research on the exact target (most useful for re-translation passes).
 - `concept:<slug>` — the underlying domain concept the content discusses (e.g., `concept:algorithmic-appeal`, `concept:retention-minimization`).
@@ -102,7 +102,7 @@ Read `plugin/dtpr/research/INDEX.md` and filter rows whose `applicability_tags` 
 
 When one or more hits match, read the top entry file (highest `authority_tier`, newest `date_accessed` as tiebreak) and align translations with its terminology where applicable. Cite the entry in the rationale and mark STALE when the entry is past its `recheck_after`.
 
-On a miss, try to dispatch a researcher via the `Task` tool (e.g., `best-practices-researcher` or `web-researcher`) with a tight query scoped to the target locale and any government/civic glossary the user mentioned. If `Task` succeeds, the skill (not the sub-agent) writes a new corpus entry at `plugin/dtpr/research/YYYY-MM-DDThhmm-<slug>.md` with required frontmatter (including `applicability_tags: [locale:<code>, ...]`) and appends one row to `INDEX.md` — but only when the synthesis is a non-obvious insight worth compounding. A one-off observation that "Spanish uses tú in informal contexts" does not deserve a corpus write.
+On a miss, try to dispatch a researcher via the `Task` tool (e.g., `best-practices-researcher` or `web-researcher`) with a tight query scoped to the target locale and any government/civic glossary the user mentioned. If `Task` succeeds, the skill (not the sub-agent) writes a new corpus entry at `plugin/dtpr-studio/research/YYYY-MM-DDThhmm-<slug>.md` with required frontmatter (including `applicability_tags: [locale:<code>, ...]`) and appends one row to `INDEX.md` — but only when the synthesis is a non-obvious insight worth compounding. A one-off observation that "Spanish uses tú in informal contexts" does not deserve a corpus write.
 
 If `Read`, `Write`, or `Task` is unavailable on the host, log a one-line warning in the output ("no corpus entry; glossary research would help here") and continue. Do not hard-fail on corpus malformation or a missing `INDEX.md` — treat it as an empty corpus.
 
@@ -156,7 +156,7 @@ When the user only wants a subset of locales (e.g., "just translate `es`"), emit
 
 ### Phase 6 — Inline Comprehension check
 
-Read `plugin/dtpr/references/comprehension-rubric.md` for the item-by-item criteria and `plugin/dtpr/references/comprehension-block-template.md` for the exact block shape. Grade the translated fragment, item by item, with a focus on the items most relevant to translation:
+Read `references/comprehension-rubric.md` for the item-by-item criteria and `references/comprehension-block-template.md` for the exact block shape. Grade the translated fragment, item by item, with a focus on the items most relevant to translation:
 
 - **Audience fit** and **Plain-language**: do the translations land for a non-technical reader in that locale?
 - **Locale coverage**: does every locale the user requested appear in the fragment, with no silently-dropped or substituted codes?

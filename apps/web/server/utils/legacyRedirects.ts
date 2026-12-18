@@ -16,9 +16,15 @@ export interface LegacyRequest {
   search: string
   method: string
   accept: string
-  // The plugin version /skills/<version>/ is built for. dtpr.ai served
-  // older versions that this site doesn't rebuild.
-  skillsVersion: string
+  // The plugin versions /skills/<plugin>/<version>/ is built for. Older
+  // downloads (dtpr.ai's, and this site's before the 1.0.0 split, at
+  // /skills/<version>/) are not rebuilt.
+  skillsVersions: SkillsVersions
+}
+
+export interface SkillsVersions {
+  dtpr: string
+  'dtpr-studio': string
 }
 
 export interface LegacyRedirect {
@@ -49,7 +55,7 @@ export function resolveLegacyRedirect(req: LegacyRequest): LegacyRedirect | null
   else if (host === DOCS_HOST) target = fromDocsSite(path) ?? { path: '/docs' }
   // dtpr.io and anything else this Worker answers on (Previews, localhost)
   // gets the old app's paths. www and dev move to dtpr.io whatever the path.
-  else target = fromOldApp(path) ?? (alias ? { path: clean } : null)
+  else target = fromOldApp(path, req) ?? (alias ? { path: clean } : null)
 
   if (!target) return null
   if ('url' in target) return { location: target.url + req.search, status: 308, cors: true }
@@ -86,7 +92,40 @@ const SECTION_INDEXES: Record<string, string> = {
   '/docs/developers/rest-api': '/docs/developers/rest-api/overview',
 }
 
-function fromOldApp(path: string): Target | null {
+// Skills that moved to the dtpr-studio plugin in 1.0.0, and skills renamed.
+const STUDIO_SKILLS = new Set([
+  'dtpr-category-audit',
+  'dtpr-datachain-structure',
+  'dtpr-element-design',
+  'dtpr-symbol-design',
+  'dtpr-translate',
+])
+const RENAMED_SKILLS: Record<string, string> = {
+  'dtpr-describe-system': 'dtpr-draft-datachain',
+}
+
+// A download from before the split, /skills/<version>/<file>, goes to the
+// current build of the plugin that has that skill now.
+function skillDownload(file: string, versions: SkillsVersions): Target {
+  const skill = file.match(/^(dtpr-[a-z-]+)\.skill$/)?.[1]
+  if (skill) {
+    const name = RENAMED_SKILLS[skill] ?? skill
+    const plugin = STUDIO_SKILLS.has(name) ? 'dtpr-studio' : 'dtpr'
+    return { path: `/skills/${plugin}/${versions[plugin]}/${name}.skill` }
+  }
+  return { path: `/skills/dtpr/${versions.dtpr}/${file}` }
+}
+
+// Docs pages renamed on this site.
+const RENAMED_PAGES: Record<string, string> = {
+  '/docs/developers/agent-skills/skills/describe-system': '/docs/developers/agent-skills/skills/draft-datachain',
+}
+
+function fromOldApp(path: string, req: LegacyRequest): Target | null {
+  const download = path.match(/^\/skills\/\d+\.\d+\.\d+\/([^/]+)$/)
+  if (download) return skillDownload(download[1]!, req.skillsVersions)
+  if (RENAMED_PAGES[path]) return { path: RENAMED_PAGES[path] }
+
   const api = path.match(/^\/api\/dtpr\/(v0|v1)(\/.*)?$/)
   if (api) return { url: `${API_ORIGIN}/api/${api[1]}${api[2] ?? ''}`, cors: true }
 
@@ -163,7 +202,7 @@ function fromDtprAi(path: string, req: LegacyRequest): Target | null {
 
   if (path === '/skills/manifest.json') return { path }
   const skill = path.match(/^\/skills\/[^/]+\/([^/]+)$/)
-  if (skill) return { path: `/skills/${req.skillsVersion}/${skill[1]}` }
+  if (skill) return skillDownload(skill[1]!, req.skillsVersions)
 
   // Every page was under /en or /fr. Early plugin versions linked them
   // without the prefix, so take both.
@@ -186,7 +225,10 @@ function fromDtprAi(path: string, req: LegacyRequest): Target | null {
 
   if (DTPR_AI_PAGES[rest]) return { path: DTPR_AI_PAGES[rest] }
   for (const [pattern, to] of DTPR_AI_SECTIONS) {
-    if (pattern.test(rest)) return { path: rest.replace(pattern, to).replace(/\/$/, '') }
+    if (pattern.test(rest)) {
+      const moved = rest.replace(pattern, to).replace(/\/$/, '')
+      return { path: RENAMED_PAGES[moved] ?? moved }
+    }
   }
   return null
 }

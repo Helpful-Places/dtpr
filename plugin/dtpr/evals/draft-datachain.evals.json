@@ -1,5 +1,5 @@
 {
-  "skill": "dtpr-describe-system",
+  "skill": "dtpr-draft-datachain",
   "description": "Baseline eval prompts. should_trigger entries must invoke the skill; should_not_trigger entries must not. Compatible with skill-creator's run_loop.py.",
   "should_trigger": [
     {
@@ -41,6 +41,14 @@
     {
       "id": "password-pdf",
       "prompt": "This encrypted PDF describes our ML-based patient triage system. Please produce a DTPR datachain from it."
+    },
+    {
+      "id": "bilingual-datachain",
+      "prompt": "Draft a DTPR datachain for our parking-garage plate reader, in English and French — the city publishes everything in both."
+    },
+    {
+      "id": "add-locale-to-existing",
+      "prompt": "Here's the datachain we made last week. Can you add a French version of the title and the retention note so it renders in French too?"
     }
   ],
   "should_not_trigger": [

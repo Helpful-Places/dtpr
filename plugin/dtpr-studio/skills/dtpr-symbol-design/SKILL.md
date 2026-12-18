@@ -1,6 +1,6 @@
 ---
 name: dtpr-symbol-design
-description: Propose and refine SVG symbols for DTPR (Digital Trust for Places and Routines) elements in the established house style — emit three distinct variants per round with a local HTML preview, iterate to a single chosen icon, and hand off the save path. Use whenever the focus of the request is the icon itself rather than the element's YAML, locale rows, or category fit. Triggers on phrases like "draft an SVG for X", "design an icon for the Y element", "give me three icon options for cloud storage", "iterate on the symbol for Z", "redesign the X icon", "what would the icon for differential privacy look like in DTPR style", or any request to create, redesign, or refine a single symbol. See also — `dtpr-element-design` (full element drafting hands off here for the symbol step), `dtpr-category-audit`, `dtpr-describe-system`, `dtpr-comprehension-audit`.
+description: Propose and refine SVG symbols for DTPR (Digital Trust for Places and Routines) elements in the established house style — emit three distinct variants per round with a local HTML preview, iterate to a single chosen icon, and hand off the save path. Use whenever the focus of the request is the icon itself rather than the element's YAML, locale rows, or category fit. Triggers on phrases like "draft an SVG for X", "design an icon for the Y element", "give me three icon options for cloud storage", "iterate on the symbol for Z", "redesign the X icon", "what would the icon for differential privacy look like in DTPR style", or any request to create, redesign, or refine a single symbol. See also — `dtpr-element-design` (full element drafting hands off here for the symbol step), `dtpr-category-audit`, `dtpr-draft-datachain`, `dtpr-comprehension-audit`.
 ---
 
 # Design one DTPR symbol
@@ -26,9 +26,9 @@ In both modes, the skill produces **three distinct variants per round** rather t
 
 - **`dtpr-element-design`** — the user wants a full element draft (YAML fragment + symbol + comprehension check). That skill hands off here for the symbol step; do not duplicate its YAML drafting work. If a standalone symbol session reveals the underlying element should be edited or retired, name `dtpr-element-design` as the next step and hand back.
 - **`dtpr-category-audit`** — the user wants to evaluate the whole category's icon coherence ("do the `processing_*` icons look like a family?"). Symbol design draws one icon at a time; whole-category visual review belongs to the sibling.
-- **`dtpr-describe-system`** — the user wants to document a real AI system. No new symbol work is needed for that; existing icons resolve via `get_icon_url`.
+- **`dtpr-draft-datachain`** (in the `dtpr` plugin, for deployers) — the user wants to document a real AI system. No new symbol work is needed for that; existing icons resolve via `get_icon_url`.
 - **`dtpr-comprehension-audit`** — the user wants to grade an existing symbol against the public-comprehension rubric without proposing changes. This skill produces proposals.
-- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
+- **`dtpr-publish`** (in the `dtpr` plugin) — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
 ## Security framing
 
@@ -250,9 +250,9 @@ Tool parameter shapes are documented on the MCP itself — see `https://dtpr.io/
 
 Phase 3 produces a preview of one symbol's variants. When the user wants to see how a symbol edit lands **across the whole version** — every element composed with its shape and all context-colored variants, the way the production API would serve them — point them at the example script:
 
-- `plugin/dtpr/skills/dtpr-symbol-design/examples/compose-gallery.mjs`
+- `plugin/dtpr-studio/skills/dtpr-symbol-design/examples/compose-gallery.mjs`
 
-Run from the repo root: `node plugin/dtpr/skills/dtpr-symbol-design/examples/compose-gallery.mjs [<schema-dir>] [<out-html>]`. It mirrors the same compositor logic as `api/src/icons/compositor.ts` (shape primitive + WCAG-0.179 inner-color rule) and writes a single static HTML gallery. It is a standalone dev tool — not part of the per-symbol workflow above. See the README next to the script for details.
+Run from the repo root: `node plugin/dtpr-studio/skills/dtpr-symbol-design/examples/compose-gallery.mjs [<schema-dir>] [<out-html>]`. It mirrors the same compositor logic as `api/src/icons/compositor.ts` (shape primitive + WCAG-0.179 inner-color rule) and writes a single static HTML gallery. It is a standalone dev tool — not part of the per-symbol workflow above. See the README next to the script for details.
 
 ## Non-goals
 

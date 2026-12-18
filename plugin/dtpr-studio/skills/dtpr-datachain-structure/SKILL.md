@@ -1,6 +1,6 @@
 ---
 name: dtpr-datachain-structure
-description: Critique or propose changes to the DTPR (Digital Trust for Places and Routines) datachain-type itself — which categories exist, which are required, the `manifest.locales` allow-list, and whether the whole shape captures a new system class. Use whenever a user wants to iterate on the meta-structure of a datachain-type rather than on one category's contents or one element. Triggers on phrases like "critique the taxonomy", "brainstorm DTPR structure", "how should DTPR handle this system shape", "should DTPR add a category", "does the datachain-type miss X", "restructure DTPR", "what categories is DTPR missing", "add a locale to the schema", "drop a locale", or any request to reshape the category set, the locale allow-list, or the datachain-type's requirements. Produces a Markdown proposal with Scenario / Gaps / Proposed changes + inline Comprehension check + `schema:new` handoff. See also — `dtpr-element-design`, `dtpr-category-audit`, `dtpr-describe-system`, `dtpr-comprehension-audit`, `dtpr-translate`.
+description: Critique or propose changes to the DTPR (Digital Trust for Places and Routines) datachain-type itself — which categories exist, which are required, the `manifest.locales` allow-list, and whether the whole shape captures a new system class. Use whenever a user wants to iterate on the meta-structure of a datachain-type rather than on one category's contents or one element. Triggers on phrases like "critique the taxonomy", "brainstorm DTPR structure", "how should DTPR handle this system shape", "should DTPR add a category", "does the datachain-type miss X", "restructure DTPR", "what categories is DTPR missing", "add a locale to the schema", "drop a locale", or any request to reshape the category set, the locale allow-list, or the datachain-type's requirements. Produces a Markdown proposal with Scenario / Gaps / Proposed changes + inline Comprehension check + `schema:new` handoff. See also — `dtpr-element-design`, `dtpr-category-audit`, `dtpr-draft-datachain`, `dtpr-comprehension-audit`, `dtpr-translate`.
 ---
 
 # Critique or reshape the DTPR datachain-type
@@ -17,18 +17,18 @@ Meta-structure means the datachain-type's own axes: the category set, per-catego
 - User identifies that a datachain-type's required-set misses a dimension the system under discussion actually has.
 - User asks "how should DTPR handle" a new system class in a way that implies the answer is structural, not element-level.
 
-If the user is asking about a single category's element collection, route to `dtpr-category-audit`. If the ask is "propose a new element" or "retire one element", route to `dtpr-element-design`. If the user is describing an AI system to turn into a `DatachainInstance`, route to `dtpr-describe-system`. If the user just wants comprehension grading on existing content, route to `dtpr-comprehension-audit`. If the user just wants to translate existing content into the locales already declared in the manifest, route to `dtpr-translate` — that is downstream of meta-structure, not part of it.
+If the user is asking about a single category's element collection, route to `dtpr-category-audit`. If the ask is "propose a new element" or "retire one element", route to `dtpr-element-design`. If the user is describing an AI system to turn into a `DatachainInstance`, route to `dtpr-draft-datachain`. If the user just wants comprehension grading on existing content, route to `dtpr-comprehension-audit`. If the user just wants to translate existing content into the locales already declared in the manifest, route to `dtpr-translate` — that is downstream of meta-structure, not part of it.
 
 ## Sibling routing
 
-This skill is one of eight peers. Route elsewhere when the ask is not about meta-structure:
+This skill is one of six in the `dtpr-studio` plugin, for maintainers working on DTPR itself. Route elsewhere when the ask is not about meta-structure:
 
-- **`dtpr-describe-system`** — the user wants a validated DatachainInstance for a specific system. Any "describe this system as a datachain" framing belongs there.
+- **`dtpr-draft-datachain`** (in the `dtpr` plugin, for deployers) — the user wants a validated DatachainInstance for a specific system. Any "describe this system as a datachain" framing belongs there.
 - **`dtpr-category-audit`** — the user wants to audit one category's element collection for coherence, overlap, or gaps within that category.
 - **`dtpr-element-design`** — the user wants to draft, retire, or replace a single element (title, description, symbol direction, variables).
 - **`dtpr-comprehension-audit`** — the user wants to grade existing content against the comprehension rubric without proposing changes.
 - **`dtpr-translate`** — the user wants to fill in non-English locale rows on existing content under the locale allow-list this skill governs. Adding or removing a locale from `manifest.locales` is a meta-structure change and stays here; translating into the locales the manifest already declares belongs to the sibling.
-- **`dtpr-publish`** — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
+- **`dtpr-publish`** (in the `dtpr` plugin) — the user wants to publish a finished datachain on Clarable: a public page with its own link, or an entry in their organization's register. Nothing this skill produces is published by it.
 
 When a meta-structure proposal surfaces a downstream need — new elements, a category audit, deeper comprehension grading, or a translation pass after a locale is added — name the sibling in the closing Phase 6 handoff.
 
@@ -60,7 +60,7 @@ Capture `version` and `content_hash` from the response `meta`. Any corpus entry 
 
 ### Phase 2 — Corpus lookup
 
-Read `plugin/dtpr/research/INDEX.md` and filter rows whose `applicability_tags` share at least one tag with your query. Typical meta-structure tags:
+Read `plugin/dtpr-studio/research/INDEX.md` and filter rows whose `applicability_tags` share at least one tag with your query. Typical meta-structure tags:
 
 - `concept:<slug>` for domain concepts (e.g., `concept:algorithmic-accountability`, `concept:synthetic-media`).
 - `framework:<name>` for named frameworks (e.g., `framework:nist-ai-rmf`).
@@ -69,7 +69,7 @@ Read `plugin/dtpr/research/INDEX.md` and filter rows whose `applicability_tags` 
 
 On one or more hits, read the top entry (highest `authority_tier`, newest `date_accessed` as tiebreak) and cite it in the proposal. Mark citations STALE when the entry is past its `recheck_after`.
 
-On a miss, dispatch a researcher via the `Task` tool (e.g., `best-practices-researcher` or `web-researcher`) with a tight query scoped to the meta-structure question. The skill (not the sub-agent) writes a new corpus entry at `plugin/dtpr/research/YYYY-MM-DDThhmm-<slug>.md` with the required frontmatter (`source`, `date_accessed`, `authority_tier`, `applicability_tags`, plus the schema `content_hash` captured in Phase 1) and appends one row to `INDEX.md`.
+On a miss, dispatch a researcher via the `Task` tool (e.g., `best-practices-researcher` or `web-researcher`) with a tight query scoped to the meta-structure question. The skill (not the sub-agent) writes a new corpus entry at `plugin/dtpr-studio/research/YYYY-MM-DDThhmm-<slug>.md` with the required frontmatter (`source`, `date_accessed`, `authority_tier`, `applicability_tags`, plus the schema `content_hash` captured in Phase 1) and appends one row to `INDEX.md`.
 
 If `Read`, `Write`, or `Task` is unavailable on the host, log a one-line warning in the output ("no corpus entry; research would help here") and continue. Do not hard-fail on corpus malformation or a missing `INDEX.md` — treat it as an empty corpus.
 
@@ -100,7 +100,7 @@ Keep each bullet terse — one to two sentences of rationale. The user edits YAM
 
 ### Phase 4 — Inline Comprehension check
 
-Read `plugin/dtpr/references/comprehension-rubric.md` and `plugin/dtpr/references/comprehension-block-template.md`. Copy the template shape verbatim into the proposal output, one bullet per rubric item in the order the rubric defines, closing with the `Rubric version:` trailer carrying the `rubric_version` from the rubric frontmatter.
+Read `references/comprehension-rubric.md` and `references/comprehension-block-template.md`. Copy the template shape verbatim into the proposal output, one bullet per rubric item in the order the rubric defines, closing with the `Rubric version:` trailer carrying the `rubric_version` from the rubric frontmatter.
 
 Grade the **proposal** (not the current schema) against the rubric:
 
@@ -127,7 +127,7 @@ Name the next step when the proposal implies work that belongs on another skill:
 - Proposed change implies new elements → **`dtpr-element-design`**.
 - Proposed change implies a category audit (e.g., the Edit bullet reshapes a category that now needs internal coherence review) → **`dtpr-category-audit`**.
 - Proposal needs deeper comprehension grading beyond the inline block → **`dtpr-comprehension-audit`**.
-- User wants to describe an actual system using the proposed shape → **`dtpr-describe-system`** (after the schema revision lands).
+- User wants to describe an actual system using the proposed shape → **`dtpr-draft-datachain`** (after the schema revision lands).
 - Proposal adds a locale to `manifest.locales` and the user now wants existing English content backfilled in the new locale → **`dtpr-translate`** (after the schema revision lands).
 
 One sentence per handoff is enough.
@@ -173,5 +173,5 @@ Tool parameter shapes are documented on the MCP itself — see `https://dtpr.io/
 - **Does not invoke `schema:new` or modify files under `api/schemas/`.** The handoff line is a suggestion for the user to run themselves. All YAML edits happen by hand in the resulting beta directory and land via human-reviewed PR.
 - **Does not write element-level YAML.** Route to `dtpr-element-design` when the proposal implies new or replaced elements.
 - **Does not audit one category's internal coherence.** Route to `dtpr-category-audit` when the ask is about overlap, gaps, or redundancy within one category.
-- **Does not describe a specific AI system as a datachain-instance.** Route to `dtpr-describe-system`.
+- **Does not describe a specific AI system as a datachain-instance.** Route to `dtpr-draft-datachain`.
 - **Does not grade existing shipped content against the rubric as a standalone pass.** The inline Comprehension check grades the proposal; `dtpr-comprehension-audit` is the standalone deep-grading pass.

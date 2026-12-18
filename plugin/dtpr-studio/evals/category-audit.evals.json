@@ -37,7 +37,7 @@
       "prompt": "What's the difference between a Docker image and a container?"
     },
     {
-      "id": "cross-sibling:dtpr-describe-system:parking-kiosk",
+      "id": "cross-sibling:dtpr-draft-datachain:parking-kiosk",
       "prompt": "Describe our facial-recognition parking kiosk at the downtown garage as a DTPR datachain."
     },
     {

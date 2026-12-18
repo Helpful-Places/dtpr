@@ -57,11 +57,11 @@
       "prompt": "Share this Google Doc with my team and give them edit access."
     },
     {
-      "id": "cross-sibling:dtpr-describe-system:parking-kiosk",
+      "id": "cross-sibling:dtpr-draft-datachain:parking-kiosk",
       "prompt": "Describe our facial-recognition parking kiosk at the downtown garage as a DTPR datachain."
     },
     {
-      "id": "cross-sibling:dtpr-describe-system:gunshot-detector",
+      "id": "cross-sibling:dtpr-draft-datachain:gunshot-detector",
       "prompt": "City contracted with a vendor that streams microphone data through a classifier to detect gunshots. I need to disclose how it works to the public."
     },
     {

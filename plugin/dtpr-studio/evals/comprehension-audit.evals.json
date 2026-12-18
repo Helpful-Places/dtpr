@@ -41,7 +41,7 @@
       "prompt": "Write a SQL query that returns the top 10 customers by revenue in the last quarter."
     },
     {
-      "id": "cross-sibling:dtpr-describe-system:parking-kiosk",
+      "id": "cross-sibling:dtpr-draft-datachain:parking-kiosk",
       "prompt": "Describe our facial-recognition parking kiosk at the downtown garage as a DTPR datachain."
     },
     {

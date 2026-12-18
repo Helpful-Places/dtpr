@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "dtpr",
-  "description": "DTPR (Digital Trust for Places and Routines) — Claude Code plugin for describing AI systems as DTPR datachains and iterating on the DTPR taxonomy.",
+  "description": "DTPR (Digital Trust for Places and Routines) — Claude Code plugins for describing AI systems as DTPR datachains, and for maintaining the DTPR taxonomy.",
   "owner": {
     "name": "Helpful Places",
     "url": "https://helpfulplaces.com"
@@ -9,10 +9,19 @@
   "plugins": [
     {
       "name": "dtpr",
-      "description": "Describe AI systems as DTPR datachains, brainstorm the DTPR schema itself, and publish a datachain on Clarable. Ships eight agent skills that wrap the remote DTPR MCP at api.dtpr.io/mcp.",
+      "description": "For people deploying DTPR: draft a datachain describing an AI system, grade it for public comprehension, and publish it on Clarable. Wraps the remote DTPR MCP at api.dtpr.io/mcp.",
       "source": "./plugin/dtpr",
       "category": "productivity",
-      "homepage": "https://dtpr.io"
+      "homepage": "https://dtpr.io",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "dtpr-studio",
+      "description": "For maintainers working on DTPR itself: critique and design the taxonomy's categories, elements, and symbols, translate schema copy, and keep the research corpus. Assumes a clone of Helpful-Places/dtpr.",
+      "source": "./plugin/dtpr-studio",
+      "category": "productivity",
+      "homepage": "https://dtpr.io",
+      "license": "Apache-2.0"
     }
   ]
 }

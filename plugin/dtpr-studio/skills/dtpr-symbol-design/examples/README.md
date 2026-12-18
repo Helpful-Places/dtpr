@@ -12,10 +12,10 @@ Use it when you want to see how a symbol edit lands across the whole version, sa
 
 ```bash
 # from a DTPR monorepo root with api/schemas/ai/<version>/
-node plugin/dtpr/skills/dtpr-symbol-design/examples/compose-gallery.mjs
+node plugin/dtpr-studio/skills/dtpr-symbol-design/examples/compose-gallery.mjs
 
 # explicit schema dir + output path
-node plugin/dtpr/skills/dtpr-symbol-design/examples/compose-gallery.mjs \
+node plugin/dtpr-studio/skills/dtpr-symbol-design/examples/compose-gallery.mjs \
   api/schemas/ai/2026-05-06-beta \
   .context/dtpr-symbols/icon-gallery.html
 ```

@@ -1,62 +1,70 @@
 #!/usr/bin/env node
 /**
- * Offline conformance check for the DTPR plugin's skills, eval sets, and
- * research corpus.
+ * Offline conformance check for the DTPR plugins (plugin/<name>/), their
+ * skills, eval sets, and research corpus.
  *
- * Runs as `node plugin/dtpr/evals/verify.mjs` from the repo root.
+ * Runs as `node plugin/verify.mjs` (`pnpm test:plugin`) from the repo root.
  * Intentionally uses only Node builtins so it can run without installing
- * plugin-specific deps (the plugin is not a pnpm workspace package).
+ * plugin-specific deps (the plugins are not pnpm workspace packages).
  *
- * Checks:
+ * Every directory under plugin/ with a .claude-plugin/plugin.json is a
+ * plugin. Today: `dtpr` (for people deploying DTPR) and `dtpr-studio` (for
+ * maintainers working on DTPR itself).
+ *
+ * Checks, per plugin:
  *   1. Each SKILL.md parses and has required YAML frontmatter
- *      (`name`, `description`) with non-empty values and a non-empty body.
- *      Description is also capped at 1024 characters — Claude Desktop's
- *      hard limit on skill upload — so a regression here is caught before
- *      it ships.
+ *      (`name`, `description`) with non-empty values and a non-empty body,
+ *      and `name` matches the skill's directory. Description is also capped
+ *      at 1024 characters — Claude Desktop's hard limit on skill upload — so
+ *      a regression here is caught before it ships.
  *   2. Each eval set parses as JSON and has `should_trigger` +
  *      `should_not_trigger` arrays with unique `id` fields and non-empty
- *      `prompt` strings. Each list must have at least one entry.
+ *      `prompt` strings, and names a skill of its own plugin.
  *   3. Every MCP tool name that appears in a SKILL.md body still exists
  *      in the live MCP tool registry (read from api/src/mcp/tools.ts and
  *      api/src/mcp/tools/*.ts), or is one of Clarable's (CLARABLE_TOOLS,
- *      below). Catches drift when tools are renamed or removed upstream.
- *   4. Research corpus entries match the YYYY-MM-DDThhmm-<slug>.md
- *      naming convention and carry required frontmatter with a closed
- *      `authority_tier` enum, ISO 8601 dates, and a non-empty
- *      `applicability_tags` list.
+ *      below) in a plugin that registers Clarable's server.
+ *   4. Research corpus entries (in a plugin that has research/) match the
+ *      YYYY-MM-DDThhmm-<slug>.md naming convention and carry required
+ *      frontmatter with a closed `authority_tier` enum, ISO 8601 dates,
+ *      and a non-empty `applicability_tags` list.
  *   5. research/INDEX.md has the expected header, every data row
  *      references an existing entry file, and (when git history is
  *      available) the file was modified append-only against the merge
  *      base with origin/main.
- *   6. Every cross-sibling should_not_trigger entry (id prefixed with
- *      `cross-sibling:<sibling-skill>:<positive-id>`) has a matching
- *      `should_trigger` entry on the named sibling skill.
- *   7. Plugin version is coherent across `plugin.json`, the `.mcp.json`
+ *   6. Plugin version is coherent across `plugin.json`, the `.mcp.json`
  *      `User-Agent`, the CHANGELOG heading, and the install-doc download
  *      URL on dtpr.io.
- *   8. When git history is available, any PR that touches `skills/`,
- *      `.mcp.json`, or `references/` must also bump the plugin version
- *      relative to origin/main. Catches the "shipped a skill change
- *      without bumping" regression.
+ *   7. When git history is available, any PR that touches a plugin's
+ *      `skills/`, `.mcp.json`, or `references/` must also bump that
+ *      plugin's version relative to origin/main.
+ *
+ * Checks across plugins:
+ *   8. A skill name belongs to one plugin, except the SHARED paths, which
+ *      `dtpr` copies from `dtpr-studio` (`pnpm sync:skills`) and must match
+ *      byte for byte.
+ *   9. Every backticked `dtpr-…` skill name in a SKILL.md names a skill
+ *      that exists, and the `dtpr` plugin's own skills never route to a
+ *      skill only `dtpr-studio` has: a deployer cannot run them.
+ *  10. Every cross-sibling should_not_trigger entry (id prefixed with
+ *      `cross-sibling:<sibling-skill>:<positive-id>`) has a matching
+ *      `should_trigger` entry on the named sibling skill, in either plugin.
+ *  11. The MCP prompts bundle holds exactly one entry per skill and per
+ *      reference across both plugins.
  *
  * Exits 0 on success, 1 on any failure, with a human-readable
  * explanation of what failed and where.
  */
 
 import { execSync } from 'node:child_process'
-import { readFileSync, readdirSync } from 'node:fs'
-import { basename, dirname, join } from 'node:path'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const EVALS_DIR = dirname(fileURLToPath(import.meta.url))
-const PLUGIN_ROOT = dirname(EVALS_DIR)
-const SKILLS_DIR = join(PLUGIN_ROOT, 'skills')
-const RESEARCH_DIR = join(PLUGIN_ROOT, 'research')
-const INDEX_PATH = join(RESEARCH_DIR, 'INDEX.md')
-const REPO_ROOT = dirname(dirname(PLUGIN_ROOT))
+const PLUGINS_DIR = dirname(fileURLToPath(import.meta.url))
+const REPO_ROOT = dirname(PLUGINS_DIR)
 const TOOLS_SRC = join(REPO_ROOT, 'api', 'src', 'mcp', 'tools.ts')
 const TOOLS_DIR = join(REPO_ROOT, 'api', 'src', 'mcp', 'tools')
-const REFERENCES_DIR = join(PLUGIN_ROOT, 'references')
 const PROMPTS_BUNDLE_PATH = join(
   REPO_ROOT,
   'api',
@@ -65,11 +73,19 @@ const PROMPTS_BUNDLE_PATH = join(
   'prompts',
   'skills.generated.ts',
 )
-const INDEX_RELPATH = 'plugin/dtpr/research/INDEX.md'
+// The research INDEX moved from plugin/dtpr/ to plugin/dtpr-studio/ in the
+// 1.0.0 split. The append-only check reads whichever path the merge base has.
+const INDEX_RELPATHS_AT_BASE = (pluginName) => [
+  `plugin/${pluginName}/research/INDEX.md`,
+  'plugin/dtpr/research/INDEX.md',
+]
 
-const PLUGIN_MANIFEST_PATH = join(PLUGIN_ROOT, '.claude-plugin', 'plugin.json')
-const MCP_CONFIG_PATH = join(PLUGIN_ROOT, '.mcp.json')
-const CHANGELOG_PATH = join(PLUGIN_ROOT, 'CHANGELOG.md')
+// What `dtpr` copies from `dtpr-studio` (plugin/sync-shared.mjs). Paths are
+// relative to a plugin root.
+const SHARED_SOURCE = 'dtpr-studio'
+const SHARED_COPY = 'dtpr'
+const SHARED = ['skills/dtpr-comprehension-audit', 'references']
+
 const INSTALL_DOC_PATH = join(REPO_ROOT, 'apps', 'web', 'content', 'docs', 'developers', '5.agent-skills', '1.install.md')
 
 // Claude Desktop's skill-upload UI rejects descriptions longer than this.
@@ -107,10 +123,10 @@ const CLARABLE_TOOLS = [
 // Bumping is required when any of these paths change. CHANGELOG /
 // README / docs-only PRs are exempt — they describe work, they aren't
 // the work itself.
-const BUMP_TRIGGERING_PATHS = [
-  'plugin/dtpr/skills/',
-  'plugin/dtpr/.mcp.json',
-  'plugin/dtpr/references/',
+const BUMP_TRIGGERING_PATHS = (pluginName) => [
+  `plugin/${pluginName}/skills/`,
+  `plugin/${pluginName}/.mcp.json`,
+  `plugin/${pluginName}/references/`,
 ]
 
 const AUTHORITY_TIER_ENUM = [
@@ -218,6 +234,9 @@ function verifySkill(skillDir) {
   if (body.trim().length === 0) {
     fail(`${skillPath}: body is empty.`)
   }
+  if (frontmatter.name && frontmatter.name !== basename(skillDir)) {
+    fail(`${skillPath}: frontmatter name '${frontmatter.name}' does not match its directory '${basename(skillDir)}'.`)
+  }
   if (frontmatter.description && frontmatter.description.length > DESCRIPTION_LIMIT) {
     fail(
       `${skillPath}: description is ${frontmatter.description.length} chars, exceeds Claude Desktop's ${DESCRIPTION_LIMIT}-char cap. Trim the description before shipping — the routing-to-siblings block is the usual fat; sibling routing belongs in the body, not the description.`,
@@ -227,7 +246,10 @@ function verifySkill(skillDir) {
   return { path: skillPath, body, frontmatter }
 }
 
-function verifyPluginVersionCoherence() {
+function verifyPluginVersionCoherence(plugin) {
+  const PLUGIN_MANIFEST_PATH = join(plugin.root, '.claude-plugin', 'plugin.json')
+  const MCP_CONFIG_PATH = join(plugin.root, '.mcp.json')
+  const CHANGELOG_PATH = join(plugin.root, 'CHANGELOG.md')
   // Read the canonical version from plugin.json. If that fails, the rest
   // of this check has no anchor — fail and bail.
   let manifest
@@ -248,7 +270,7 @@ function verifyPluginVersionCoherence() {
   try {
     const mcp = JSON.parse(readFileSync(MCP_CONFIG_PATH, 'utf8'))
     const ua = mcp?.dtpr?.headers?.['User-Agent']
-    const expectedUa = `dtpr-claude-plugin/${version}`
+    const expectedUa = `${plugin.name}-claude-plugin/${version}`
     if (ua !== expectedUa) {
       fail(
         `${MCP_CONFIG_PATH}: User-Agent header is ${JSON.stringify(ua)}, expected ${JSON.stringify(expectedUa)} to match plugin.json version.`,
@@ -259,7 +281,10 @@ function verifyPluginVersionCoherence() {
     // its place and stop the sign-in from ever starting; a non-https URL
     // would send the token in the clear.
     const clarable = mcp?.clarable
-    if (!clarable || clarable.type !== 'http' || !/^https:\/\/[^/]+\/mcp$/.test(clarable.url ?? '')) {
+    plugin.registersClarable = Boolean(clarable)
+    if (!clarable) {
+      // Only a plugin whose skills drive Clarable registers it; checked in verifyToolReferences.
+    } else if (clarable.type !== 'http' || !/^https:\/\/[^/]+\/mcp$/.test(clarable.url ?? '')) {
       fail(`${MCP_CONFIG_PATH}: 'clarable' must be an http server with an https://…/mcp url, got ${JSON.stringify(clarable)}.`)
     } else if (Object.keys(clarable.headers ?? {}).some((h) => h.toLowerCase() === 'authorization')) {
       fail(`${MCP_CONFIG_PATH}: 'clarable' must not set an Authorization header; the host signs in with OAuth.`)
@@ -290,9 +315,9 @@ function verifyPluginVersionCoherence() {
   // failure so a bumped PR can't ship with stale URLs.
   try {
     const installDoc = readFileSync(INSTALL_DOC_PATH, 'utf8')
-    if (!installDoc.includes(`/skills/${version}/`)) {
+    if (!installDoc.includes(`/skills/${plugin.name}/${version}/`)) {
       fail(
-        `${INSTALL_DOC_PATH}: bundled-zip section does not reference /skills/${version}/. Update the download URLs to match the bumped plugin version.`,
+        `${INSTALL_DOC_PATH}: bundled-zip section does not reference /skills/${plugin.name}/${version}/. Update the download URLs to match the bumped ${plugin.name} version.`,
       )
     }
   } catch (e) {
@@ -305,8 +330,9 @@ function verifyPluginVersionCoherence() {
   return version
 }
 
-function verifyPluginVersionBumped(currentVersion) {
+function verifyPluginVersionBumped(plugin, currentVersion) {
   if (!currentVersion) return // upstream check already failed
+  const bumpPaths = BUMP_TRIGGERING_PATHS(plugin.name)
 
   // Compute the merge base with origin/main. Same protocol as the
   // INDEX.md append-only check: if git context isn't available
@@ -341,33 +367,33 @@ function verifyPluginVersionBumped(currentVersion) {
   }
 
   const triggered = changedFiles.some((f) =>
-    BUMP_TRIGGERING_PATHS.some((p) => (p.endsWith('/') ? f.startsWith(p) : f === p)),
+    bumpPaths.some((p) => (p.endsWith('/') ? f.startsWith(p) : f === p)),
   )
   if (!triggered) return
 
   let baseVersion
   try {
     const baseManifest = execSync(
-      `git show ${base}:plugin/dtpr/.claude-plugin/plugin.json`,
+      `git show ${base}:plugin/${plugin.name}/.claude-plugin/plugin.json`,
       { cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'ignore'] },
     ).toString()
     baseVersion = JSON.parse(baseManifest).version
-  } catch (e) {
-    warn(
-      `cannot read plugin.json from merge base ${base}; skipping plugin-version bump check (${e.message}).`,
-    )
+  } catch {
+    // The plugin did not exist at the merge base: a new plugin has no
+    // version to bump from.
     return
   }
 
   if (baseVersion === currentVersion) {
     fail(
-      `plugin.json version is still ${currentVersion} relative to origin/main, but this PR changes ${BUMP_TRIGGERING_PATHS.join(', ')} content. Bump the version (and add a CHANGELOG entry + sync the install-doc download URL) before merging.`,
+      `plugin/${plugin.name}: plugin.json version is still ${currentVersion} relative to origin/main, but this PR changes ${bumpPaths.join(', ')} content. Bump the version (and add a CHANGELOG entry + sync the install-doc download URL) before merging.`,
     )
   }
 }
 
-function verifyEvalSet(evalFile, skillDirNames) {
-  const evalPath = join(EVALS_DIR, evalFile)
+function verifyEvalSet(plugin, evalFile) {
+  const evalPath = join(plugin.root, 'evals', evalFile)
+  const skillDirNames = plugin.skillNames
   let data
   try {
     data = JSON.parse(readFileSync(evalPath, 'utf8'))
@@ -378,7 +404,7 @@ function verifyEvalSet(evalFile, skillDirNames) {
   // Orphaned eval set — the skill it's associated with was renamed or deleted.
   if (typeof data.skill === 'string' && !skillDirNames.has(data.skill)) {
     fail(
-      `${evalPath}: 'skill' field '${data.skill}' does not match any skill directory in ${SKILLS_DIR}.`,
+      `${evalPath}: 'skill' field '${data.skill}' does not match any skill directory in plugin/${plugin.name}/skills.`,
     )
   }
   for (const key of ['should_trigger', 'should_not_trigger']) {
@@ -435,7 +461,7 @@ function loadMcpToolNames() {
   return names
 }
 
-function verifyToolReferences(skills, toolNames) {
+function verifyToolReferences(plugin, skills, toolNames) {
   // Skill bodies use markdown code-span backticks for tool names.
   // Accept any token matching MCP tool naming (`[a-z_][a-z0-9_]*`) inside
   // backticks, then filter for tokens that *look like* tool names (snake_case
@@ -517,6 +543,19 @@ function verifyToolReferences(skills, toolNames) {
     'accept_terms',
     'updated_at',
     'if_updated_at',
+    // Review states reported by `get_translation_status`.
+    'localized_text',
+    'machine_draft',
+    'machine_reviewed',
+    'human_reviewed',
+    // Element-suggestion proposal fields (proposals/elements/).
+    'proposed_id',
+    'title_en',
+    'description_en',
+    'closest_existing',
+    'system_class',
+    'submitted_via',
+    'element_suggestion',
   ])
   for (const { path, body } of skills) {
     const backtickTokens = [...body.matchAll(/`([a-z_][a-z0-9_]*)`/g)].map((m) => m[1])
@@ -524,7 +563,12 @@ function verifyToolReferences(skills, toolNames) {
       if (knownNonTools.has(tok)) continue
       if (!tok.includes('_')) continue // single-word tokens (`ok`, `beta`) — likely not tool names
       if (toolNames.has(tok)) continue
-      if (CLARABLE_TOOLS.includes(tok)) continue
+      if (CLARABLE_TOOLS.includes(tok)) {
+        if (!plugin.registersClarable) {
+          fail(`${path}: names Clarable's tool \`${tok}\`, but plugin/${plugin.name}/.mcp.json does not register Clarable's server.`)
+        }
+        continue
+      }
       fail(
         `${path}: backticked token \`${tok}\` looks like an MCP tool name but is not registered in ${TOOLS_SRC} and is not one of CLARABLE_TOOLS.`,
       )
@@ -586,7 +630,7 @@ function verifyCorpusEntry(entryPath, fileName) {
   }
 }
 
-function listCorpusEntries() {
+function listCorpusEntries(RESEARCH_DIR) {
   let entries
   try {
     entries = readdirSync(RESEARCH_DIR, { withFileTypes: true })
@@ -600,7 +644,8 @@ function listCorpusEntries() {
     .map((e) => ({ path: join(RESEARCH_DIR, e.name), name: e.name }))
 }
 
-function verifyIndex(indexPath, knownEntryFileNames) {
+function verifyIndex(plugin, indexPath, knownEntryFileNames) {
+  const RESEARCH_DIR = dirname(indexPath)
   let raw
   try {
     raw = readFileSync(indexPath, 'utf8')
@@ -637,10 +682,10 @@ function verifyIndex(indexPath, knownEntryFileNames) {
       fail(`${indexPath}: row references slug '${slug}' but no matching file exists in ${RESEARCH_DIR}.`)
     }
   }
-  verifyIndexAppendOnly(indexPath, raw)
+  verifyIndexAppendOnly(plugin, indexPath, raw)
 }
 
-function verifyIndexAppendOnly(indexPath, current) {
+function verifyIndexAppendOnly(plugin, indexPath, current) {
   let base
   try {
     base = execSync('git merge-base origin/main HEAD', {
@@ -657,14 +702,18 @@ function verifyIndexAppendOnly(indexPath, current) {
     return
   }
   let baseContent
-  try {
-    baseContent = execSync(`git show ${base}:${INDEX_RELPATH}`, {
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).toString()
-  } catch {
-    // File did not exist at base — new file, nothing to enforce.
-    return
+  for (const relpath of INDEX_RELPATHS_AT_BASE(plugin.name)) {
+    try {
+      baseContent = execSync(`git show ${base}:${relpath}`, {
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).toString()
+      break
+    } catch {
+      // Not at this path at the merge base; try the next.
+    }
   }
+  // File did not exist at base — new file, nothing to enforce.
+  if (baseContent === undefined) return
   if (!current.startsWith(baseContent)) {
     fail(
       `${indexPath}: not append-only. Base content at merge-base ${base.slice(0, 7)} is not a byte-prefix of the current file.`,
@@ -733,15 +782,15 @@ function verifyEvalSymmetry(evalSets, skillDirNames) {
 
 /**
  * Verify the MCP prompts bundle (api/src/mcp/prompts/skills.generated.ts)
- * lists one entry per SKILL.md and one per references/*.md. Catches
- * drift when a new skill or reference lands without re-running
- * `pnpm --filter ./api bundle:skills`.
+ * lists one entry per skill and one per references/*.md, across every
+ * plugin (the shared copies count once). Catches drift when a new skill or
+ * reference lands without re-running `pnpm --filter ./api bundle:skills`.
  *
  * The bundle is a generated TS module that calls
  * `JSON.stringify({...})` on each entry's `name`/`description`/`body`,
  * so we can extract the names with a simple `name: "..."` regex.
  */
-function verifyPromptsBundle(skillDirNames) {
+function verifyPromptsBundle(plugins) {
   let raw
   try {
     raw = readFileSync(PROMPTS_BUNDLE_PATH, 'utf8')
@@ -759,37 +808,28 @@ function verifyPromptsBundle(skillDirNames) {
     return
   }
 
-  for (const skillName of skillDirNames) {
-    if (!bundledNames.has(skillName)) {
+  const expected = new Set()
+  for (const plugin of plugins) {
+    for (const skillName of plugin.skillNames) expected.add(skillName)
+    let referenceFiles
+    try {
+      referenceFiles = readdirSync(join(plugin.root, 'references')).filter((f) => f.endsWith('.md'))
+    } catch {
+      referenceFiles = []
+    }
+    for (const refFile of referenceFiles) expected.add(`dtpr-references-${refFile.replace(/\.md$/, '')}`)
+  }
+
+  for (const name of expected) {
+    if (!bundledNames.has(name)) {
       fail(
-        `${PROMPTS_BUNDLE_PATH}: missing entry for skill '${skillName}'. Run \`pnpm --filter ./api bundle:skills\` to regenerate.`,
+        `${PROMPTS_BUNDLE_PATH}: missing entry '${name}'. Run \`pnpm --filter ./api bundle:skills\` to regenerate.`,
       )
     }
   }
-
-  let referenceFiles
-  try {
-    referenceFiles = readdirSync(REFERENCES_DIR).filter((f) => f.endsWith('.md'))
-  } catch {
-    referenceFiles = []
-  }
-  for (const refFile of referenceFiles) {
-    const slug = refFile.replace(/\.md$/, '')
-    const promptName = `dtpr-references-${slug}`
-    if (!bundledNames.has(promptName)) {
-      fail(
-        `${PROMPTS_BUNDLE_PATH}: missing entry for reference '${slug}'. Run \`pnpm --filter ./api bundle:skills\` to regenerate.`,
-      )
-    }
-  }
-
   // Bundle entries that don't correspond to a skill directory or
   // references file are stale — flag so they get cleaned up rather
   // than silently shipped.
-  const expected = new Set([
-    ...skillDirNames,
-    ...referenceFiles.map((f) => `dtpr-references-${f.replace(/\.md$/, '')}`),
-  ])
   for (const bundled of bundledNames) {
     if (!expected.has(bundled)) {
       fail(
@@ -799,47 +839,176 @@ function verifyPromptsBundle(skillDirNames) {
   }
 }
 
-function main() {
-  const skillDirents = readdirSync(SKILLS_DIR, { withFileTypes: true }).filter(
-    (d) => d.isDirectory(),
+/** Every file under `dir`, as paths relative to it. */
+function listFilesRecursive(dir, base = dir) {
+  const out = []
+  for (const d of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, d.name)
+    if (d.isDirectory()) out.push(...listFilesRecursive(full, base))
+    else if (d.isFile()) out.push(relative(base, full))
+  }
+  return out.sort()
+}
+
+/**
+ * A skill name belongs to one plugin, except the SHARED paths, which the
+ * copy plugin holds byte-for-byte as the source plugin has them.
+ */
+function verifySharedAndUnique(plugins) {
+  const byName = new Map(plugins.map((p) => [p.name, p]))
+  const source = byName.get(SHARED_SOURCE)
+  const copy = byName.get(SHARED_COPY)
+  const sharedSkills = new Set(
+    SHARED.filter((rel) => rel.startsWith('skills/')).map((rel) => rel.slice('skills/'.length)),
   )
-  const skillDirNames = new Set(skillDirents.map((d) => d.name))
-  const skillDirs = skillDirents.map((d) => join(SKILLS_DIR, d.name))
 
-  if (skillDirs.length === 0) {
-    fail(`${SKILLS_DIR}: no skill directories found.`)
+  const owners = new Map()
+  for (const plugin of plugins) {
+    for (const skill of plugin.skillNames) {
+      if (!owners.has(skill)) owners.set(skill, [])
+      owners.get(skill).push(plugin.name)
+    }
+  }
+  for (const [skill, names] of owners) {
+    if (names.length > 1 && !sharedSkills.has(skill)) {
+      fail(`skill '${skill}' is in more than one plugin (${names.join(', ')}). A skill belongs to one plugin unless it is listed in SHARED.`)
+    }
   }
 
-  const skills = skillDirs.map(verifySkill).filter(Boolean)
+  if (!source || !copy) {
+    fail(`plugin/${SHARED_SOURCE} and plugin/${SHARED_COPY} must both exist for the SHARED copy check.`)
+    return
+  }
+  for (const rel of SHARED) {
+    const from = join(source.root, rel)
+    const to = join(copy.root, rel)
+    if (!existsSync(from)) {
+      fail(`plugin/${SHARED_SOURCE}/${rel}: listed in SHARED but missing.`)
+      continue
+    }
+    if (!existsSync(to)) {
+      fail(`plugin/${SHARED_COPY}/${rel}: missing. Run \`pnpm sync:skills\`.`)
+      continue
+    }
+    const fromFiles = statSync(from).isDirectory() ? listFilesRecursive(from) : ['']
+    const toFiles = statSync(to).isDirectory() ? listFilesRecursive(to) : ['']
+    const drift =
+      fromFiles.join('\n') !== toFiles.join('\n') ||
+      fromFiles.some((f) => !readFileSync(join(from, f)).equals(readFileSync(join(to, f))))
+    if (drift) {
+      fail(
+        `plugin/${SHARED_COPY}/${rel} differs from plugin/${SHARED_SOURCE}/${rel}. Edit the ${SHARED_SOURCE} copy, then run \`pnpm sync:skills\`.`,
+      )
+    }
+  }
+}
 
-  const evalFiles = readdirSync(EVALS_DIR).filter((f) => f.endsWith('.evals.json'))
-  if (evalFiles.length === 0) {
-    fail(`${EVALS_DIR}: no *.evals.json files found.`)
+/**
+ * Every backticked `dtpr-…` name in a SKILL.md that is not a plugin or a
+ * reference prompt must be a skill that exists. A `dtpr` skill that is not
+ * shared must not route to a skill only `dtpr-studio` has.
+ */
+function verifySkillMentions(plugins) {
+  const allSkills = new Set(plugins.flatMap((p) => [...p.skillNames]))
+  const pluginNames = new Set(plugins.map((p) => p.name))
+  const sharedSkills = new Set(
+    SHARED.filter((rel) => rel.startsWith('skills/')).map((rel) => rel.slice('skills/'.length)),
+  )
+  const deployer = plugins.find((p) => p.name === SHARED_COPY)
+  for (const plugin of plugins) {
+    for (const { path, body, frontmatter } of plugin.skills) {
+      const text = `${frontmatter.description ?? ''}\n${body}`
+      for (const m of text.matchAll(/`(dtpr-[a-z0-9-]+)`/g)) {
+        const tok = m[1]
+        if (pluginNames.has(tok) || tok.startsWith('dtpr-references-')) continue
+        if (!allSkills.has(tok)) {
+          fail(`${path}: names \`${tok}\`, which is not a skill in any plugin.`)
+          continue
+        }
+        if (
+          plugin === deployer &&
+          !sharedSkills.has(frontmatter.name) &&
+          !deployer.skillNames.has(tok)
+        ) {
+          fail(
+            `${path}: routes to \`${tok}\`, which only dtpr-studio has. A deployer cannot run it; name the gap for the DTPR maintainers instead.`,
+          )
+        }
+      }
+    }
   }
-  const evalSets = []
-  for (const f of evalFiles) {
-    const set = verifyEvalSet(f, skillDirNames)
-    if (set) evalSets.push(set)
-  }
+}
+
+function discoverPlugins() {
+  return readdirSync(PLUGINS_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(PLUGINS_DIR, d.name, '.claude-plugin', 'plugin.json')))
+    .map((d) => ({ name: d.name, root: join(PLUGINS_DIR, d.name) }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+}
+
+function main() {
+  const plugins = discoverPlugins()
+  if (plugins.length === 0) fail(`${PLUGINS_DIR}: no plugins found.`)
 
   const toolNames = loadMcpToolNames()
-  verifyToolReferences(skills, toolNames)
+  const allEvalSets = []
+  const summary = []
 
-  const corpusEntries = listCorpusEntries()
-  const corpusFileNames = new Set(corpusEntries.map((e) => e.name))
-  for (const entry of corpusEntries) verifyCorpusEntry(entry.path, entry.name)
-  verifyIndex(INDEX_PATH, corpusFileNames)
+  for (const plugin of plugins) {
+    const skillsDir = join(plugin.root, 'skills')
+    let skillDirents = []
+    try {
+      skillDirents = readdirSync(skillsDir, { withFileTypes: true }).filter((d) => d.isDirectory())
+    } catch {
+      /* reported below */
+    }
+    if (skillDirents.length === 0) fail(`${skillsDir}: no skill directories found.`)
+    plugin.skillNames = new Set(skillDirents.map((d) => d.name))
+    plugin.skills = skillDirents.map((d) => verifySkill(join(skillsDir, d.name))).filter(Boolean)
 
-  verifyEvalSymmetry(evalSets, skillDirNames)
-  verifyPromptsBundle(skillDirNames)
+    const evalsDir = join(plugin.root, 'evals')
+    let evalFiles = []
+    try {
+      evalFiles = readdirSync(evalsDir).filter((f) => f.endsWith('.evals.json'))
+    } catch {
+      /* reported below */
+    }
+    if (evalFiles.length === 0) fail(`${evalsDir}: no *.evals.json files found.`)
+    for (const f of evalFiles) {
+      const set = verifyEvalSet(plugin, f)
+      if (set) allEvalSets.push(set)
+    }
 
-  const currentVersion = verifyPluginVersionCoherence()
-  verifyPluginVersionBumped(currentVersion)
+    // Reads .mcp.json, so it runs before the tool-reference check needs
+    // to know whether the plugin registers Clarable's server.
+    const currentVersion = verifyPluginVersionCoherence(plugin)
+    verifyPluginVersionBumped(plugin, currentVersion)
+    verifyToolReferences(plugin, plugin.skills, toolNames)
 
-  for (const w of warnings) console.warn(`plugin/dtpr conformance warning: ${w}`)
+    const researchDir = join(plugin.root, 'research')
+    let corpusCount = 0
+    if (existsSync(researchDir)) {
+      const corpusEntries = listCorpusEntries(researchDir)
+      corpusCount = corpusEntries.length
+      for (const entry of corpusEntries) verifyCorpusEntry(entry.path, entry.name)
+      verifyIndex(plugin, join(researchDir, 'INDEX.md'), new Set(corpusEntries.map((e) => e.name)))
+    }
+
+    summary.push(
+      `${plugin.name} ${currentVersion ?? '?'} (${plugin.skills.length} skills, ${evalFiles.length} eval sets${existsSync(researchDir) ? `, ${corpusCount} corpus entries` : ''})`,
+    )
+  }
+
+  const allSkillNames = new Set(plugins.flatMap((p) => [...(p.skillNames ?? [])]))
+  verifyEvalSymmetry(allEvalSets, allSkillNames)
+  verifySharedAndUnique(plugins)
+  verifySkillMentions(plugins)
+  verifyPromptsBundle(plugins)
+
+  for (const w of warnings) console.warn(`plugin conformance warning: ${w}`)
 
   if (failures.length > 0) {
-    console.error('plugin/dtpr conformance check FAILED:')
+    console.error('plugin conformance check FAILED:')
     for (const f of failures) console.error(`  - ${f}`)
     process.exit(1)
   }
@@ -854,7 +1023,7 @@ function main() {
     /* noop */
   }
   console.log(
-    `plugin/dtpr conformance check passed: ${skills.length} skills, ${evalFiles.length} eval sets, ${toolNames.size} MCP tools, ${corpusEntries.length} corpus entries, ${promptsBundledCount} bundled prompts.`,
+    `plugin conformance check passed: ${summary.join('; ')}; ${toolNames.size} MCP tools, ${promptsBundledCount} bundled prompts.`,
   )
 }
 
