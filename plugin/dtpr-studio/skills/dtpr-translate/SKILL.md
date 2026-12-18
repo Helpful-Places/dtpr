@@ -1,6 +1,6 @@
 ---
 name: dtpr-translate
-description: Translate DTPR (Digital Trust for Places and Routines) content — an element's title/description, a category's name/description, a datachain-type's name, or a pasted English fragment — into the locales the active schema manifest declares. Use whenever a user wants to fill in missing locales on an existing element/category, draft translations alongside a new element, or ask which locales DTPR currently supports. Triggers on phrases like "translate this element", "fill in the missing locales", "localize this category description", "draft the Spanish for this element", "translate to all supported locales", or any request for non-English text rather than English-only structural authoring. Produces a YAML fragment in the canonical array-of-`{locale, value}` shape, an inline Comprehension check, and a `schema:new` handoff. See also — `dtpr-element-design`, `dtpr-category-audit`, `dtpr-datachain-structure`, `dtpr-draft-datachain`, `dtpr-comprehension-audit`.
+description: Translate DTPR (Digital Trust for Places and Routines) content — an element's title/description, a category's name/description, a datachain-type's name, or a pasted English fragment — into the locales the active schema manifest declares. Use whenever a user wants to fill in missing locales on an existing element/category, draft translations alongside a new element, or ask which locales DTPR currently supports. Triggers on phrases like "translate this element", "fill in the missing locales", "localize this category description", "draft the Spanish for this element", "translate to all supported locales", or any request for non-English text rather than English-only structural authoring. Produces a YAML fragment in the canonical array-of-`{locale, value}` shape, an inline Comprehension check, and a `schema:translate apply` or `schema:new` handoff. See also — `dtpr-element-design`, `dtpr-category-audit`, `dtpr-datachain-structure`, `dtpr-draft-datachain`, `dtpr-comprehension-audit`.
 ---
 
 # Translate DTPR content into the active locale allow-list
@@ -14,7 +14,7 @@ Translation here is **machine-drafted**. Model output is a starting point for hu
 ## When to use
 
 - User wants to fill in non-English locales on an existing element or category whose `title`/`description` is currently English-only or partially translated.
-- User just drafted a new element with `dtpr-element-design` and wants the locale rows filled in before running `schema:new`.
+- User just drafted a new element with `dtpr-element-design` and wants the locale rows filled in: the catalogs `schema:translate extract` wrote for the current beta, or a fragment before running `schema:new`.
 - User wants the same translation pass for several adjacent elements (e.g., every element in one category) — run the skill once per element, or accept a list and emit one fragment per element.
 - User asks "what locales does DTPR support right now?" and wants a live answer rooted in the active manifest, not a recited list.
 - User pastes an English fragment (a sign caption, a disclosure paragraph, a signage mock-up) and wants it rendered in the supported locales as a draft for a translator to review.
@@ -165,9 +165,15 @@ Read `references/comprehension-rubric.md` for the item-by-item criteria and `ref
 
 Copy the block shape verbatim from the template. Capture the `rubric_version` from the rubric's frontmatter and emit it as the `Rubric version:` trailer at the bottom of the block.
 
-### Phase 7 — Emit the `schema:new` handoff
+### Phase 7 — Hand the translations back
 
-Close with the shell command line the user runs next, verbatim:
+**Filling catalogs for the current beta.** When the strings come from `schema:translate extract` (the catalogs in `api/.translate/<type>@<beta>/<locale>.json`), typically because `dtpr-element-design` is landing an element in place, the translations go back into that same beta. Fill each entry's `value` in the catalog files, leave every other field (including the English) exactly as extracted, and close with the command that writes them back, naming every catalog you filled:
+
+    pnpm --filter ./api schema:translate apply <type>@<beta> api/.translate/<type>@<beta>/<locale>.json …
+
+Do not emit a `schema:new` line in this case: a new beta would leave the current one untranslated. Write the catalog files only on the user's yes; never edit `api/schemas/` directly.
+
+**Everything else — a new version.** Close with the shell command line the user runs next, verbatim:
 
     pnpm --filter ./api schema:new <type> <YYYY-MM-DD>-beta
 
@@ -201,6 +207,9 @@ Return a Markdown proposal with this structure:
     Rubric version: <date captured from comprehension-rubric.md frontmatter>
 
     ## Next step
+    <for catalogs of the current beta:>
+    pnpm --filter ./api schema:translate apply <type>@<beta> <every filled catalog>
+    <otherwise:>
     pnpm --filter ./api schema:new <type> <YYYY-MM-DD>-beta
 
 Close by naming any sibling skill the user should hand off to for follow-on work, and asking whether they want to iterate on tone, register, or specific locales before running the handoff.
@@ -226,5 +235,5 @@ Tool parameter shapes are documented on the MCP itself — see `https://dtpr.io/
 - **Does not draft new English content.** When the English source itself needs work — a vague description, jargon that should be glossed, a title that does not match the element's claim — hand off to `dtpr-element-design` first, then re-run translation against the corrected English.
 - **Does not change `manifest.locales`.** Adding or removing a locale from the schema's allow-list is a datachain-type meta-structure change. Route to `dtpr-datachain-structure`.
 - **Does not replace human review.** Every translation in the output is a draft. Locales the model is known to emit weakly (currently `km` and `tl`, plus any newly-added locale) carry an explicit "fluent-speaker review required" flag. Even unflagged locales are starting points, not finished translations.
-- **Does not modify `api/schemas/` or run `schema:new`.** The YAML fragment and the final `schema:new` line are artifacts the user reviews and applies themselves. The skill never invokes the CLI and never writes into `api/schemas/`.
+- **Does not modify `api/schemas/` or run the CLI.** The YAML fragment and the final `schema:translate apply` or `schema:new` line are artifacts the user reviews and runs themselves. The only files it writes are `schema:translate` catalogs under `api/.translate/`, on the user's yes.
 - **Does not produce production signage copy or regulatory translations.** The output is meant to seed schema YAML rows; downstream public artifacts (printed signs, formal regulatory submissions) need a fluent-speaker pass and a domain reviewer before publication.

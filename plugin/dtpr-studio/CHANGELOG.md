@@ -10,6 +10,7 @@
 
 - **`dtpr-element-design`** — elements are added incrementally. It starts from a suggestion's proposal file as well as from a concept. An addition, or a copy edit that keeps an element's meaning, lands in place in the current beta on the maintainer's yes, complete: the element file (a copy edit changes only the `en` row and keeps the others), its symbol, its translations into every locale of the beta through `schema:translate extract`/`apply` (a reviewed locale must cover every field, so English-only cannot land), `schema:validate`, and only then the proposal record in `proposals/elements/accepted/` and `pnpm test:proposals`. It never commits. Retirements, renames, changes of meaning, and any change once the newest version is stable still hand off a `schema:new` line.
 - **`dtpr-element-design`**, **`dtpr-translate`** — the example element path is `api/schemas/dtpr/2026-09-01-beta/elements/rule_based_logic.yaml`; the old one no longer existed.
+- **`dtpr-translate`** — fills the catalogs `schema:translate extract` wrote for the current beta and hands back a `schema:translate apply` line, with no `schema:new`, so an element landing in place is translated in place.
 - Skills say "one of seven in the `dtpr-studio` plugin".
 - **`.claude-plugin/plugin.json`** — version bumped to 1.1.0. **`.mcp.json`** — `User-Agent` synced to `dtpr-studio-claude-plugin/1.1.0`.
 
