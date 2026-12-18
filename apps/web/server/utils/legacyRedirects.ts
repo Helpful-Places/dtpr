@@ -125,8 +125,9 @@ function versionedSkillDownload(path: string, versions: SkillsVersions): Target 
   if (!m) return null
   const plugin = m[1] as keyof SkillsVersions
   if (m[2] === versions[plugin]) return null
-  const file = m[3]!
-  if (file.endsWith('.skill')) return skillDownload(file, versions)
+  // Same plugin: since the split, the plugin in the path is the right one.
+  const skill = m[3]!.match(/^(dtpr-[a-z-]+)\.skill$/)?.[1]
+  const file = skill ? `${RENAMED_SKILLS[skill] ?? skill}.skill` : m[3]!
   return { path: `/skills/${plugin}/${versions[plugin]}/${file}`, temporary: true }
 }
 
