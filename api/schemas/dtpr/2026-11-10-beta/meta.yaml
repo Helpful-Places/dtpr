@@ -1,0 +1,65 @@
+version: dtpr@2026-11-10-beta
+status: beta
+created_at: "2026-11-10T12:28:08.803Z"
+notes: >-
+  Reader-facing wording pass, drafted from dtpr@2026-09-01-beta. Adds two ordinal scales on the
+  datachain type (identifiability, autonomy) with a level and a sequential color;
+  the pii and autonomy contexts bind to them. Autonomy levels are renamed Advisory /
+  Semi-autonomous / Autonomous, and de_identified is renamed "Non-identifiable data" and widened
+  to cover data that was never about people. Contexts gain a sentence stem,
+  categories and role values a reader-facing label. Manifestation, Risks & Mitigation, Rights and
+  What it does are renamed; accountable.role is now required; the storage category no longer
+  declares a duration variable; English strings use US spelling. No element, category or context
+  value id is removed or renamed.
+content_hash: sha256-0000000000000000000000000000000000000000000000000000000000000000
+locales:
+  - en
+  - fr
+  - es
+  - pt
+  - fil
+  - km
+  - vi
+  - zh-Hans
+  - zh-Hant
+  - nl
+  - de
+id_changes:
+  - kind: category
+    from: functional_modes
+    to: [action]
+    last_in: ai@2026-08-12-beta
+  - kind: context_value
+    from: human_executes
+    to: [human_oversees]
+    within: autonomy
+    last_in: ai@2026-08-12-beta
+  - kind: element
+    from: perceptive_mode
+    to: [senses, identifies]
+    last_in: ai@2026-08-12-beta
+  - kind: element
+    from: semantic_mode
+    to: [understands]
+    last_in: ai@2026-08-12-beta
+  - kind: element
+    from: analytical_mode
+    to: [predicts, recommends, decides]
+    last_in: ai@2026-08-12-beta
+  - kind: element
+    from: generative_mode
+    to: [creates, answers]
+    last_in: ai@2026-08-12-beta
+  - kind: element
+    from: agentic_mode
+    to: [acts]
+    last_in: ai@2026-08-12-beta
+  - kind: element
+    from: physical_mode
+    to: [moves]
+    last_in: ai@2026-08-12-beta
+  - kind: variable
+    from: duration
+    to: []
+    within: storage
+    last_in: dtpr@2026-09-01-beta

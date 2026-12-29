@@ -455,6 +455,7 @@ function verifyToolReferences(skills, toolNames) {
     // Context values shipped with those categories.
     'human_decides',
     'human_executes',
+    'human_oversees',
     'de_identified',
     // `autonomous`, `pseudonymous`, `identifiable`, `vendor`, `deployer`
     // are single-word context values; the includes('_') guard already

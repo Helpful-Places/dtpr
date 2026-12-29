@@ -18,7 +18,17 @@ import { getShapeSvgFragment, type ShapeType } from './shapes.ts'
 export type ComposeVariant =
   | 'default'
   | 'dark'
-  | { kind: 'colored'; color: string }
+  | {
+      kind: 'colored'
+      color: string
+      /**
+       * Keep the dark shape outline over the fill. Set for values on an
+       * ordinal scale, whose ramp starts near white: without the outline
+       * the palest level loses its shape on a light page. Free
+       * (non-scale) context colors stay outlined in their own color.
+       */
+      outline?: boolean
+    }
 
 /**
  * Thrown when `stripOuterSvg` (or `composeIcon` via it) is handed a
@@ -49,10 +59,13 @@ function resolveVariantColors(variant: ComposeVariant): {
     return { shapeFill: '#000', shapeStroke: '#000', innerColor: '#FFF' }
   }
   // variant is { kind: 'colored', color }
+  const innerColor = innerColorForShape(variant.color)
   return {
     shapeFill: variant.color,
-    shapeStroke: variant.color,
-    innerColor: innerColorForShape(variant.color),
+    // An outline only helps where the glyph is dark too; on a fill dark
+    // enough to take a white glyph the shape already holds its edge.
+    shapeStroke: variant.outline && innerColor === '#000' ? '#000' : variant.color,
+    innerColor,
   }
 }
 

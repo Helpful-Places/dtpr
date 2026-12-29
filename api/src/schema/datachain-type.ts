@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { LocaleValueArraySchema, LocaleCodeSchema } from './locale.ts'
 import { ProvenanceRefSchema } from './provenance.ts'
+import { ScaleSchema } from './scale.ts'
 
 /**
  * A subchain definition: a named, ordered grouping of categories within
@@ -46,6 +47,12 @@ export const DatachainTypeSchema = z
       .default([])
       .describe(
         'Optional ordered subchain definitions. Each entry names a subset of categories that compose a logical flow (e.g. `data_flow`).',
+      ),
+    scales: z
+      .array(ScaleSchema)
+      .optional()
+      .describe(
+        'Optional ordinal scales that describe the system as a whole (e.g. identifiability, autonomy). Category contexts bind to a scale by id; the scale owns the ordered levels, their names, definitions and colors.',
       ),
     locales: z
       .array(LocaleCodeSchema)

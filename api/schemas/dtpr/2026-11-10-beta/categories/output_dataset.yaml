@@ -1,0 +1,177 @@
+id: output_dataset
+name:
+  - locale: en
+    value: Output Data
+  - locale: fr
+    value: Données de sortie
+  - locale: es
+    value: Datos de salida
+  - locale: pt
+    value: Dados de saída
+  - locale: fil
+    value: Output na data
+  - locale: km
+    value: ទិន្នន័យលទ្ធផល
+  - locale: vi
+    value: Dữ liệu đầu ra
+  - locale: zh-Hans
+    value: 输出数据
+  - locale: zh-Hant
+    value: 輸出資料
+  - locale: nl
+    value: Uitvoergegevens
+  - locale: de
+    value: Ausgabedaten
+label:
+  - locale: en
+    value: Outputs
+description:
+  - locale: en
+    value: >-
+      The output data this deployed system produces when it operates — decisions, content, and
+      actions.
+  - locale: fr
+    value: >-
+      Les données de sortie que ce système déployé produit lorsqu’il fonctionne — décisions,
+      contenu et actions.
+  - locale: es
+    value: >-
+      Los datos de salida que este sistema implementado produce cuando funciona — decisiones,
+      contenido y acciones.
+  - locale: pt
+    value: >-
+      Os dados de saída que este sistema implantado produz quando está em funcionamento — decisões,
+      conteúdo e ações.
+  - locale: fil
+    value: >-
+      Ang output na data na nililikha ng ipinatutupad na sistemang ito kapag tumatakbo ito — mga
+      desisyon, nilalaman, at aksiyon.
+  - locale: km
+    value: >-
+      ទិន្នន័យលទ្ធផលដែលប្រព័ន្ធដែលបានដាក់ឱ្យប្រើប្រាស់នេះបង្កើតនៅពេលវាប្រតិបត្តិការ —
+      ការសម្រេចចិត្ត, ខ្លឹមសារ, និងសកម្មភាព។
+  - locale: vi
+    value: >-
+      Dữ liệu đầu ra mà hệ thống đã triển khai này tạo ra khi hoạt động — quyết định, nội dung và
+      hành động.
+  - locale: zh-Hans
+    value: 这一已部署的系统在运行时产生的输出数据——决定、内容和行动。
+  - locale: zh-Hant
+    value: 這個已部署的系統在運作時產生的輸出資料：決定、內容與行動。
+  - locale: nl
+    value: >-
+      De uitvoergegevens die dit ingezette systeem oplevert terwijl het werkt: beslissingen, content
+      en acties.
+  - locale: de
+    value: >-
+      Die Ausgabedaten, die dieses eingesetzte System im Betrieb erzeugt – Entscheidungen, Inhalte
+      und Handlungen.
+prompt:
+  - locale: en
+    value: What does this system produce?
+  - locale: fr
+    value: Que produit ce système ?
+  - locale: es
+    value: ¿Qué produce este sistema?
+  - locale: pt
+    value: O que este sistema produz?
+  - locale: fil
+    value: Ano ang nililikha ng sistemang ito?
+  - locale: km
+    value: តើប្រព័ន្ធនេះបង្កើតអ្វីខ្លះ?
+  - locale: vi
+    value: Hệ thống này tạo ra gì?
+  - locale: zh-Hans
+    value: 本系统产生什么？
+  - locale: zh-Hant
+    value: 這個系統產生什麼？
+  - locale: nl
+    value: Wat levert dit systeem op?
+  - locale: de
+    value: Was erzeugt dieses System?
+required: false
+order: 10
+datachain_type: dtpr
+shape: circle
+element_context:
+  id: pii
+  name:
+    - locale: en
+      value: Identifiability
+  description:
+    - locale: en
+      value: >-
+        How identifiable the data is when this system produces it. The element name says what the
+        output is about; this color says how directly it identifies a person.
+    - locale: fr
+      value: >-
+        À quel point les données sont identifiables lorsque ce système les produit. Le nom de
+        l’élément indique de quoi parle la sortie ; cette couleur indique dans quelle mesure elle
+        identifie directement une personne.
+    - locale: es
+      value: >-
+        Qué tan identificables son los datos cuando este sistema los produce. El nombre del elemento
+        dice de qué trata el resultado; este color indica qué tan directamente identifica a una
+        persona.
+    - locale: pt
+      value: >-
+        O quanto os dados são identificáveis quando este sistema os produz. O nome do elemento diz
+        sobre o que é a saída; esta cor diz o quão diretamente ela identifica uma pessoa.
+    - locale: fil
+      value: >-
+        Kung gaano natutukoy ang tao mula sa data kapag nililikha ito ng sistemang ito. Sinasabi ng
+        pangalan ng elemento kung tungkol saan ang output; sinasabi ng kulay na ito kung gaano nito
+        direktang natutukoy ang isang tao.
+    - locale: km
+      value: >-
+        កម្រិតដែលទិន្នន័យអាចកំណត់អត្តសញ្ញាណបាន នៅពេលប្រព័ន្ធនេះបង្កើតវា។
+        ឈ្មោះធាតុប្រាប់ថាលទ្ធផលនិយាយអំពីអ្វី
+        ហើយពណ៌នេះប្រាប់ថាវាកំណត់អត្តសញ្ញាណបុគ្គលដោយផ្ទាល់កម្រិតណា។
+    - locale: vi
+      value: >-
+        Dữ liệu có thể nhận diện con người đến mức nào khi hệ thống này tạo ra nó. Tên của yếu tố
+        cho biết kết quả đầu ra nói về điều gì; màu này cho biết nó nhận diện một người trực tiếp
+        đến mức nào.
+    - locale: zh-Hans
+      value: 本系统产生数据时，数据的可识别程度。要素名称说明输出是关于什么的；这一颜色说明输出能在多大程度上直接识别个人。
+    - locale: zh-Hant
+      value: 這個系統產生資料時，資料可識別個人的程度。元素名稱說明輸出結果的內容；這個顏色則表示它識別個人的直接程度。
+    - locale: nl
+      value: >-
+        Hoe herleidbaar de gegevens zijn wanneer dit systeem ze oplevert. De naam van het element
+        zegt waar de uitvoer over gaat; deze kleur zegt hoe direct die naar een persoon wijst.
+    - locale: de
+      value: >-
+        Wie stark die Daten auf eine Person schließen lassen, wenn dieses System sie erzeugt. Der
+        Name des Elements sagt, worum es bei dem Ergebnis geht; diese Farbe sagt, wie direkt es eine
+        Person identifiziert.
+  stem:
+    - locale: en
+      value: The system produces
+  scale: identifiability
+element_variables:
+  - id: additional_description
+    label:
+      - locale: en
+        value: Description
+      - locale: fr
+        value: Description
+      - locale: es
+        value: Descripción
+      - locale: pt
+        value: Descrição
+      - locale: fil
+        value: Paglalarawan
+      - locale: km
+        value: ការពណ៌នា
+      - locale: vi
+        value: Mô tả
+      - locale: zh-Hans
+        value: 描述
+      - locale: zh-Hant
+        value: 說明
+      - locale: nl
+        value: Beschrijving
+      - locale: de
+        value: Beschreibung
+    required: true

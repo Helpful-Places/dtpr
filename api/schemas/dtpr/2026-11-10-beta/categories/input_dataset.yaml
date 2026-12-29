@@ -1,0 +1,158 @@
+id: input_dataset
+name:
+  - locale: en
+    value: Input Data
+  - locale: fr
+    value: Données d'entrée
+  - locale: es
+    value: Datos de entrada
+  - locale: pt
+    value: Dados de entrada
+  - locale: fil
+    value: Input na data
+  - locale: km
+    value: ទិន្នន័យបញ្ចូល
+  - locale: vi
+    value: Dữ liệu đầu vào
+  - locale: zh-Hans
+    value: 输入数据
+  - locale: zh-Hant
+    value: 輸入資料
+  - locale: nl
+    value: Invoergegevens
+  - locale: de
+    value: Eingabedaten
+label:
+  - locale: en
+    value: Data taken in
+description:
+  - locale: en
+    value: The input data this deployed system processes when it operates.
+  - locale: fr
+    value: Les données d’entrée que ce système déployé traite lorsqu’il fonctionne.
+  - locale: es
+    value: Los datos de entrada que este sistema implementado procesa cuando funciona.
+  - locale: pt
+    value: Os dados de entrada que este sistema implantado processa quando está em funcionamento.
+  - locale: fil
+    value: Ang input na data na pinoproseso ng ipinatutupad na sistemang ito kapag tumatakbo ito.
+  - locale: km
+    value: ទិន្នន័យបញ្ចូលដែលប្រព័ន្ធដែលបានដាក់ឱ្យប្រើប្រាស់នេះដំណើរការនៅពេលវាប្រតិបត្តិការ។
+  - locale: vi
+    value: Dữ liệu đầu vào mà hệ thống đã triển khai này xử lý khi hoạt động.
+  - locale: zh-Hans
+    value: 这一已部署的系统在运行时处理的输入数据。
+  - locale: zh-Hant
+    value: 這個已部署的系統在運作時處理的輸入資料。
+  - locale: nl
+    value: De invoergegevens die dit ingezette systeem verwerkt terwijl het werkt.
+  - locale: de
+    value: Die Eingabedaten, die dieses eingesetzte System im Betrieb verarbeitet.
+prompt:
+  - locale: en
+    value: What input data does this system process?
+  - locale: fr
+    value: Quelles données d’entrée ce système traite-t-il ?
+  - locale: es
+    value: ¿Qué datos de entrada procesa este sistema?
+  - locale: pt
+    value: Que dados de entrada este sistema processa?
+  - locale: fil
+    value: Anong input na data ang pinoproseso ng sistemang ito?
+  - locale: km
+    value: តើប្រព័ន្ធនេះដំណើរការទិន្នន័យបញ្ចូលអ្វីខ្លះ?
+  - locale: vi
+    value: Hệ thống này xử lý dữ liệu đầu vào nào?
+  - locale: zh-Hans
+    value: 本系统处理哪些输入数据？
+  - locale: zh-Hant
+    value: 這個系統處理哪些輸入資料？
+  - locale: nl
+    value: Welke invoergegevens verwerkt dit systeem?
+  - locale: de
+    value: Welche Eingabedaten verarbeitet dieses System?
+required: false
+order: 8
+datachain_type: dtpr
+shape: circle
+element_context:
+  id: pii
+  name:
+    - locale: en
+      value: Identifiability
+  description:
+    - locale: en
+      value: >-
+        How identifiable the data is when this system processes it. The element name says what the
+        data is about; this color says how directly it identifies a person.
+    - locale: fr
+      value: >-
+        À quel point les données sont identifiables lorsque ce système les traite. Le nom de
+        l’élément indique de quoi parlent les données ; cette couleur indique dans quelle mesure
+        elles identifient directement une personne.
+    - locale: es
+      value: >-
+        Qué tan identificables son los datos cuando este sistema los procesa. El nombre del elemento
+        dice de qué tratan los datos; este color indica qué tan directamente identifican a una
+        persona.
+    - locale: pt
+      value: >-
+        O quanto os dados são identificáveis quando este sistema os processa. O nome do elemento diz
+        sobre o que são os dados; esta cor diz o quão diretamente eles identificam uma pessoa.
+    - locale: fil
+      value: >-
+        Kung gaano natutukoy ang tao mula sa data kapag pinoproseso ito ng sistemang ito. Sinasabi
+        ng pangalan ng elemento kung tungkol saan ang data; sinasabi ng kulay na ito kung gaano nito
+        direktang natutukoy ang isang tao.
+    - locale: km
+      value: >-
+        កម្រិតដែលទិន្នន័យអាចកំណត់អត្តសញ្ញាណបាន នៅពេលប្រព័ន្ធនេះដំណើរការវា។
+        ឈ្មោះធាតុប្រាប់ថាទិន្នន័យនិយាយអំពីអ្វី
+        ហើយពណ៌នេះប្រាប់ថាវាកំណត់អត្តសញ្ញាណបុគ្គលដោយផ្ទាល់កម្រិតណា។
+    - locale: vi
+      value: >-
+        Dữ liệu có thể nhận diện con người đến mức nào khi hệ thống này xử lý nó. Tên của yếu tố cho
+        biết dữ liệu nói về điều gì; màu này cho biết nó nhận diện một người trực tiếp đến mức nào.
+    - locale: zh-Hans
+      value: 本系统处理数据时，数据的可识别程度。要素名称说明数据是关于什么的；这一颜色说明数据能在多大程度上直接识别个人。
+    - locale: zh-Hant
+      value: 這個系統處理資料時，資料可識別個人的程度。元素名稱說明資料的內容；這個顏色則表示資料識別個人的直接程度。
+    - locale: nl
+      value: >-
+        Hoe herleidbaar de gegevens zijn wanneer dit systeem ze verwerkt. De naam van het element
+        zegt waar de gegevens over gaan; deze kleur zegt hoe direct ze naar een persoon wijzen.
+    - locale: de
+      value: >-
+        Wie stark die Daten auf eine Person schließen lassen, wenn dieses System sie verarbeitet.
+        Der Name des Elements sagt, worum es bei den Daten geht; diese Farbe sagt, wie direkt sie
+        eine Person identifizieren.
+  stem:
+    - locale: en
+      value: The system uses
+  scale: identifiability
+element_variables:
+  - id: additional_description
+    label:
+      - locale: en
+        value: Description
+      - locale: fr
+        value: Description
+      - locale: es
+        value: Descripción
+      - locale: pt
+        value: Descrição
+      - locale: fil
+        value: Paglalarawan
+      - locale: km
+        value: ការពណ៌នា
+      - locale: vi
+        value: Mô tả
+      - locale: zh-Hans
+        value: 描述
+      - locale: zh-Hant
+        value: 說明
+      - locale: nl
+        value: Beschrijving
+      - locale: de
+        value: Beschreibung
+    required: true

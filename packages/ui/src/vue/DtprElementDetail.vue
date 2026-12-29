@@ -204,7 +204,7 @@ function renderVariable(v: ElementDisplayVariable): RenderedVariable {
               ? 'dtpr-element-detail__context-tag--colored'
               : 'dtpr-element-detail__context-tag--neutral'"
             :style="display.contextValue.color
-              ? { backgroundColor: display.contextValue.color, color: '#fff' }
+              ? { backgroundColor: display.contextValue.color, color: display.contextValue.textColor ?? '#fff' }
               : undefined"
           >{{ display.contextValue.name }}</span>
         </div>

@@ -149,9 +149,27 @@ function resolveContextValue(
   const ctx = element.context ?? category?.element_context
   const value = ctx?.values.find((v) => v.id === selectedId)
   if (!value) return undefined
+  const stem = ctx?.stem ? extract(ctx.stem, locale, fallbackLocale) : ''
   return {
     id: value.id,
     name: extract(value.name, locale, fallbackLocale),
     color: value.color,
+    ...(value.color ? { textColor: readableTextColor(value.color) } : {}),
+    ...(stem ? { stem } : {}),
   }
+}
+
+/**
+ * Black or white, whichever reads on the given `#RRGGBB` fill. Same
+ * 0.179 relative-luminance threshold the icon compositor uses for the
+ * glyph, so a chip and its icon agree.
+ */
+export function readableTextColor(hex: string): '#000' | '#fff' {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
+  if (!m) return '#fff'
+  const [r, g, b] = [m[1]!, m[2]!, m[3]!].map((h) => {
+    const c = parseInt(h, 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }) as [number, number, number]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b >= 0.179 ? '#000' : '#fff'
 }

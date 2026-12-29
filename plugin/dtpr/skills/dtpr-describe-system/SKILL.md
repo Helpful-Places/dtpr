@@ -127,14 +127,17 @@ For each category in the datachain-type's required set, search the element pool:
 
 **Do not invent element IDs in the default flow.** Only use IDs that appeared in a `list_elements` or `get_elements` response. If no element matches a required category, say so and hand off to `dtpr-element-design` (to draft a candidate element), `dtpr-category-audit` (when many elements in a category feel off), or `dtpr-datachain-structure` (when the shape itself misses the system's nature). The opt-in branch in Phase 4 covers the case where the user explicitly asks the skill to propose new elements inline.
 
-**Enumerate `element_context` discriminators.** As you walk the category list from `get_schema`, note every category whose `element_context` is non-null. Each such category requires every instance element placed under it to carry a `context_type_id` chosen from `element_context.values[].id`. This is a structural axis, not optional decoration — without it the disclosure can't say *which* role / autonomy / sensitivity applies to the placement. In the current `ai@2026-05-06-beta` schema these are:
+**Enumerate `element_context` discriminators.** As you walk the category list from `get_schema`, note every category whose `element_context` is non-null. Each such category requires every instance element placed under it to carry a `context_type_id` chosen from `element_context.values[].id`. This is a structural axis, not optional decoration — without it the disclosure can't say *which* role / autonomy / sensitivity applies to the placement. In the current `dtpr@2026-11-10-beta` schema these are:
 
 | category | context.id | allowed `context_type_id` values |
 | --- | --- | --- |
-| `accountable` | `role` | `vendor`, `deployer` |
-| `functional_modes` | `autonomy` | `human_decides`, `human_executes`, `autonomous` |
+| `accountable` | `role` (required) | `vendor`, `deployer` |
+| `affected` | `relationship` | `subject`, `bystander`, `community` |
+| `action` | `autonomy` (optional) | `human_decides`, `human_oversees`, `autonomous` |
 | `input_dataset` | `pii` | `de_identified`, `pseudonymous`, `identifiable` |
 | `output_dataset` | `pii` | `de_identified`, `pseudonymous`, `identifiable` |
+
+`pii` and `autonomy` are bound to ordinal scales on the datachain type (`datachain_type.scales`). A whole system is read at the highest level set on any element. `de_identified` is the level for any data that cannot be tied to a person, including data that was never about people. Set `autonomy` on the verb whose result reaches people rather than on every verb.
 
 Future schema versions may add or remove categories from that list — always re-read `get_schema` rather than memorize.
 

@@ -154,7 +154,11 @@ function resolveComposeVariant(
   const ctxValue = category.element_context?.values.find((v) => v.id === base)
   if (!ctxValue) return null
   if (ctxValue.color === null) return dark ? 'dark' : 'default'
-  return { kind: 'colored', color: ctxValue.color }
+  return {
+    kind: 'colored',
+    color: ctxValue.color,
+    ...(category.element_context?.scale !== undefined ? { outline: true } : {}),
+  }
 }
 
 /**

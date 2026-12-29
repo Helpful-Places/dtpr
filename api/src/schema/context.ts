@@ -21,7 +21,18 @@ export const ContextValueSchema = z
     name: LocaleValueArraySchema.describe('Display name, one entry per locale'),
     description: LocaleValueArraySchema.describe('Short explanation of this context value'),
     color: HexColorSchema.nullable().describe(
-      'Six-digit hex color, or null. When null, the renderer treats the value as a tag instead of a colored dot.',
+      'Six-digit hex color, or null. When null, the renderer treats the value as a tag instead of a colored dot. On a scale-bound context this is the scale level\'s color, filled in when the schema version is read — never authored per value.',
+    ),
+    level: z
+      .number()
+      .int()
+      .nonnegative()
+      .optional()
+      .describe(
+        'Position of this value on the context\'s ordinal scale; higher means more of what the scale measures. Present only on scale-bound contexts, where it is copied from the scale level with the same id.',
+      ),
+    label: LocaleValueArraySchema.optional().describe(
+      'Optional reader-facing lead-in shown before the placed element when this value is selected, e.g. "Run by" for the deployer role, so a page can print "Run by: City of Springfield" without its own wording.',
     ),
   })
   .describe('A single selectable value within a category context (e.g. "ai_only")')
@@ -33,6 +44,16 @@ export const ContextSchema = z
     id: z.string().min(1).describe('Context dimension id, unique within the category'),
     name: LocaleValueArraySchema,
     description: LocaleValueArraySchema,
+    stem: LocaleValueArraySchema.optional().describe(
+      'Optional short sentence opening that every value name completes, e.g. "The system is" + "Autonomous". Renderers show it as the label above a value or the legend of a filter group. Value names in a context with a stem share one part of speech so each completes it.',
+    ),
+    scale: z
+      .string()
+      .regex(/^[a-zA-Z0-9_-]+$/)
+      .optional()
+      .describe(
+        'Id of an ordinal scale declared on the datachain type (`DatachainType.scales[].id`). A scale-bound context does not author `values`: they are the scale\'s levels (id, name, description, color, level), filled in when the schema version is read.',
+      ),
     required: z
       .boolean()
       .optional()

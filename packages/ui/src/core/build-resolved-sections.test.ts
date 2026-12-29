@@ -121,6 +121,20 @@ function makeResolved(opts: MakeResolvedOpts): ResolvedDatachainInstance {
 }
 
 describe('buildResolvedSections', () => {
+  it('titles a section with the reader-facing label when the category has one', () => {
+    const storage = makeCategory('storage', 'Data Storage')
+    storage.label = [loc('en', 'Where data is stored')]
+    const resolved = makeResolved({
+      categories: [storage, makeCategory('purpose', 'Purpose')],
+      snapshotElements: [makeElement('cloud_storage', 'storage', 'Cloud storage')],
+      placements: [makePlacement('cloud_storage')],
+    })
+
+    const sections = buildResolvedSections(resolved, 'en')
+
+    expect(sections.map((s) => s.title)).toEqual(['Where data is stored', 'Purpose'])
+  })
+
   it('happy path: 2 snapshot elements, no suggested → 2 sections; proposed=false everywhere; provenance undefined', () => {
     const cats = [makeCategory('storage', 'Storage'), makeCategory('purpose', 'Purpose')]
     const els = [
