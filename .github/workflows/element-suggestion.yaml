@@ -1,0 +1,32 @@
+# Labels element suggestions (proposals/elements/, sent with the dtpr
+# plugin's dtpr-suggest-element skill) `element-suggestion`, so maintainers
+# can find them. They arrive mostly from forks, and a `pull_request`
+# workflow gets a read-only token on a fork PR, so this runs on
+# `pull_request_target`. Safe because it never checks out or runs the
+# PR's code: it only reads the PR number from the event.
+name: Element suggestion
+
+on:
+  pull_request_target:
+    types: [opened]
+    branches: [main]
+    paths:
+      - 'proposals/elements/*.md'
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label the PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh label create element-suggestion --repo "$REPO" --color 0E8A16 \
+            --description "A suggested DTPR element (proposals/elements/)" 2>/dev/null || true
+          gh pr edit "$PR" --repo "$REPO" --add-label element-suggestion

@@ -38,7 +38,12 @@ describe('MCP: prompts capability', () => {
     const res = await client.listPrompts()
     const names = new Set((res.result?.prompts ?? []).map((p) => p.name))
     // Skills.
-    expect(names.has('dtpr-describe-system')).toBe(true)
+    expect(names.has('dtpr-draft-datachain')).toBe(true)
+    expect(names.has('dtpr-publish')).toBe(true)
+    expect(names.has('dtpr-suggest-element')).toBe(true)
+    expect(names.has('dtpr-triage-suggestions')).toBe(true)
+    // A former name answers prompts/get but is not listed.
+    expect(names.has('dtpr-describe-system')).toBe(false)
     expect(names.has('dtpr-element-design')).toBe(true)
     expect(names.has('dtpr-symbol-design')).toBe(true)
     expect(names.has('dtpr-translate')).toBe(true)
@@ -53,7 +58,7 @@ describe('MCP: prompts capability', () => {
   it('prompts/get returns a single user message with the SKILL.md body', async () => {
     const client = createMcpClient()
     await client.initialize()
-    const res = await client.getPrompt('dtpr-describe-system')
+    const res = await client.getPrompt('dtpr-draft-datachain')
     expect(res.error).toBeUndefined()
     const result = res.result
     expect(result?.description).toMatch(/.+/)
@@ -63,17 +68,26 @@ describe('MCP: prompts capability', () => {
     const text = result!.messages[0]!.content.text
     // Frontmatter is preserved so consumers see the same dispatch
     // metadata Claude Code's skill subsystem reads.
-    expect(text).toMatch(/^---\nname: dtpr-describe-system\n/)
-    expect(text).toContain('# Describe an AI system')
+    expect(text).toMatch(/^---\nname: dtpr-draft-datachain\n/)
+    expect(text).toContain('# Draft a DTPR datachain')
   })
 
-  it('rewrites plugin/dtpr/references/*.md citations to MCP prompt names', async () => {
+  it('answers a former prompt name with the renamed skill', async () => {
+    const client = createMcpClient()
+    await client.initialize()
+    const res = await client.getPrompt('dtpr-describe-system')
+    expect(res.error).toBeUndefined()
+    const text = res.result!.messages[0]!.content.text
+    expect(text).toMatch(/^---\nname: dtpr-draft-datachain\n/)
+  })
+
+  it('rewrites references/*.md citations to MCP prompt names', async () => {
     const client = createMcpClient()
     await client.initialize()
     const res = await client.getPrompt('dtpr-element-design')
     const text = res.result!.messages[0]!.content.text
     // No path-style citation should survive the bundling rewrite.
-    expect(text).not.toContain('plugin/dtpr/references/')
+    expect(text).not.toMatch(/`references\/[a-z-]+\.md`/)
     // The rewritten reference should appear as the prompt name.
     expect(text).toContain('`dtpr-references-comprehension-rubric`')
   })

@@ -114,7 +114,15 @@ describe('MCP: handshake + tools/list', () => {
     const client = createMcpClient()
     const res = await client.initialize()
     expect(res.error).toBeUndefined()
-    expect((res.result as { serverInfo: { name: string } }).serverInfo.name).toBe('dtpr-api')
+    const { serverInfo } = res.result as {
+      serverInfo: { name: string; title?: string; icons?: { src: string; mimeType?: string }[] }
+    }
+    expect(serverInfo.name).toBe('dtpr-api')
+    expect(serverInfo.title).toBe('DTPR')
+    // Icons must be https (or data:) URLs a client can fetch without credentials.
+    expect(serverInfo.icons?.length).toBeGreaterThan(0)
+    for (const icon of serverInfo.icons ?? []) expect(icon.src).toMatch(/^https:\/\//)
+    expect(serverInfo.icons?.map((i) => i.mimeType)).toContain('image/png')
   })
 
   it('tools/list returns every registered tool', async () => {

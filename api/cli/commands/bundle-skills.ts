@@ -6,7 +6,8 @@ const API_ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const REPO_ROOT = resolve(API_ROOT, '..')
 
 export interface BundleSkillsCmdOptions {
-  pluginRoot?: string
+  /** Defaults to plugin/dtpr and plugin/dtpr-studio. */
+  pluginRoots?: string[]
   outputPath?: string
   log?: (line: string) => void
 }
@@ -24,12 +25,14 @@ export async function bundleSkillsCmd(
   options: BundleSkillsCmdOptions = {},
 ): Promise<BundleSkillsCmdResult> {
   const log = options.log ?? ((line: string) => console.log(line))
-  const pluginRoot = resolve(options.pluginRoot ?? join(REPO_ROOT, 'plugin', 'dtpr'))
+  const pluginRoots = (
+    options.pluginRoots ?? [join(REPO_ROOT, 'plugin', 'dtpr'), join(REPO_ROOT, 'plugin', 'dtpr-studio')]
+  ).map((r) => resolve(r))
   const outputPath = resolve(
     options.outputPath ?? join(API_ROOT, 'src', 'mcp', 'prompts', 'skills.generated.ts'),
   )
-  log(`Bundling skills from ${pluginRoot}`)
-  const result = await bundleSkills({ pluginRoot, outputPath })
+  log(`Bundling skills from ${pluginRoots.join(', ')}`)
+  const result = await bundleSkills({ pluginRoots, outputPath })
   log(`  wrote ${result.prompts.length} prompts to ${outputPath} (${result.outputBytes} bytes)`)
   for (const p of result.prompts) {
     log(`  - ${p.name}`)

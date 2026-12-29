@@ -1,0 +1,40 @@
+{
+  "skill": "dtpr-triage-suggestions",
+  "description": "Baseline eval prompts. should_trigger entries must invoke the skill; should_not_trigger entries must not. Compatible with skill-creator's run_loop.py.",
+  "should_trigger": [
+    {
+      "id": "triage-open",
+      "prompt": "Triage the open element suggestions on the DTPR repo."
+    },
+    {
+      "id": "what-is-open",
+      "prompt": "What element suggestions are open right now, and which ones are duplicates of each other?"
+    },
+    {
+      "id": "review-backlog",
+      "prompt": "Review the proposals/elements backlog and tell me which three we should work on next."
+    },
+    {
+      "id": "answer-prs",
+      "prompt": "Help me answer the 'Suggest element' pull requests — draft a reply for each, I'll decide what to merge or close."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "id": "refactor-python",
+      "prompt": "Rename the variables in this Python script so they're more descriptive."
+    },
+    {
+      "id": "generic-pr-review",
+      "prompt": "Review the open pull requests on our Rails app and summarise the risky ones."
+    },
+    {
+      "id": "cross-sibling:dtpr-element-design:from-suggestion",
+      "prompt": "Take the suggestion in proposals/elements/2026-12-10-human-review-queue.md and turn it into an element in the current beta."
+    },
+    {
+      "id": "cross-sibling:dtpr-suggest-element:cold-missing-element",
+      "prompt": "DTPR is missing an element for systems that automatically translate a resident's message before a caseworker reads it. I'd like to suggest one."
+    }
+  ]
+}

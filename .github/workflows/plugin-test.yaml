@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'plugin/**'
+      - 'proposals/**'
+      - 'api/schemas/**'
       - '.claude-plugin/**'
       - 'api/src/mcp/tools.ts'
       - 'apps/web/content/docs/developers/5.agent-skills/1.install.md'
@@ -11,6 +13,8 @@ on:
   pull_request:
     paths:
       - 'plugin/**'
+      - 'proposals/**'
+      - 'api/schemas/**'
       - '.claude-plugin/**'
       - 'api/src/mcp/tools.ts'
       - 'apps/web/content/docs/developers/5.agent-skills/1.install.md'
@@ -30,3 +34,4 @@ jobs:
         with:
           node-version: 22
       - run: npm run test:plugin
+      - run: npm run test:proposals

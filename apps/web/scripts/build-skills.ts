@@ -1,6 +1,7 @@
 #!/usr/bin/env -S tsx
 /**
- * Build-time packager for the DTPR Claude plugin's skills.
+ * Build-time packager for the DTPR Claude plugins' skills (plugin/dtpr and
+ * plugin/dtpr-studio).
  *
  * Why this exists: Claude Code installs the whole plugin from the
  * marketplace in one click, but Claude Desktop and Claude.ai accept
@@ -12,8 +13,10 @@
  * 1024-character description cap — a hard failure here is preferable
  * to shipping a bundle that bounces at upload time.
  *
- * Outputs land under `apps/web/public/skills/<version>/` and are
- * served from `dtpr.io/skills/<version>/...` once the site deploys.
+ * Outputs land under `apps/web/public/skills/<plugin>/<version>/` and are
+ * served from `dtpr.io/skills/<plugin>/<version>/...` once the site
+ * deploys. Downloads from before the 1.1.0 split, at /skills/<version>/,
+ * redirect to them (server/utils/legacyRedirects.ts).
  *
  * Zips are written by the dependency-free ZIP writer in `lib/zip.ts`,
  * shared with the Figma plugin packager. See that file for why the
@@ -29,9 +32,12 @@ const DESCRIPTION_LIMIT = 1024
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(here, '../../..')
-const pluginRoot = resolve(repoRoot, 'plugin/dtpr')
-const skillsRoot = resolve(pluginRoot, 'skills')
+const PLUGINS = ['dtpr', 'dtpr-studio']
 const outRoot = resolve(here, '../public/skills')
+
+// Set per plugin by main(); the helpers below read the plugin being built.
+let pluginRoot = ''
+let skillsRoot = ''
 
 interface PluginManifest {
   name: string
@@ -51,12 +57,16 @@ interface BundleEntry {
   sha256: string
 }
 
-interface OutputManifest {
+interface PluginOutput {
   plugin: string
   version: string
-  generated_at: string
   bundle: BundleEntry
   skills: SkillEntry[]
+}
+
+interface OutputManifest {
+  generated_at: string
+  plugins: PluginOutput[]
 }
 
 function readPluginManifest(): PluginManifest {
@@ -164,7 +174,7 @@ function writeBundleZip(versionDir: string, outPath: string, fileNames: string[]
 
 function bundleReadme(plugin: PluginManifest, skills: string[]): string {
   const lines = [
-    `DTPR Claude plugin — skill bundle v${plugin.version}`,
+    `DTPR Claude plugin ${plugin.name} — skill bundle v${plugin.version}`,
     '',
     `This zip contains ${skills.length} Agent Skills, each pre-packaged as a \`.skill\``,
     'file (a renamed zip). To install on Claude Desktop or Claude.ai:',
@@ -176,21 +186,23 @@ function bundleReadme(plugin: PluginManifest, skills: string[]): string {
     'Claude Code users should install via the marketplace instead:',
     '',
     '  /plugin marketplace add Helpful-Places/dtpr',
-    '  /plugin install dtpr',
+    `  /plugin install ${plugin.name}`,
     '',
     'That path bundles the MCP registration and avoids per-skill uploads.',
     '',
     'Skills in this bundle:',
     ...skills.map((s) => `  - ${s}.skill`),
     '',
-    'Source: https://github.com/Helpful-Places/dtpr/tree/main/plugin/dtpr',
+    `Source: https://github.com/Helpful-Places/dtpr/tree/main/plugin/${plugin.name}`,
     'Docs:   https://dtpr.io/docs/developers/agent-skills/install',
     '',
   ]
   return lines.join('\n')
 }
 
-function main() {
+function buildPlugin(name: string): PluginOutput {
+  pluginRoot = resolve(repoRoot, 'plugin', name)
+  skillsRoot = resolve(pluginRoot, 'skills')
   const plugin = readPluginManifest()
   const skills = listSkills()
   console.log(`[build-skills] plugin ${plugin.name} v${plugin.version}, ${skills.length} skills`)
@@ -201,8 +213,9 @@ function main() {
     console.log(`  ✓ ${v.name} (description: ${v.descriptionLength}/${DESCRIPTION_LIMIT} chars)`)
   }
 
-  const versionDir = resolve(outRoot, plugin.version)
-  rmSync(versionDir, { recursive: true, force: true })
+  const relDir = `${plugin.name}/${plugin.version}`
+  const versionDir = resolve(outRoot, relDir)
+  rmSync(resolve(outRoot, plugin.name), { recursive: true, force: true })
   mkdirSync(versionDir, { recursive: true })
 
   // Per-skill .skill zips.
@@ -213,7 +226,7 @@ function main() {
     const size = statSync(outPath).size
     skillEntries.push({
       name: v.name,
-      path: `${plugin.version}/${v.name}.skill`,
+      path: `${relDir}/${v.name}.skill`,
       size,
       sha256: sha256(outPath),
     })
@@ -221,28 +234,12 @@ function main() {
   }
 
   // Combined bundle: INSTALL.txt + the per-skill .skill files.
+  const bundleName = `${plugin.name}-skills.zip`
   writeFileSync(resolve(versionDir, 'INSTALL.txt'), bundleReadme(plugin, validated.map((v) => v.name)))
-  const bundlePath = resolve(versionDir, 'dtpr-skills.zip')
+  const bundlePath = resolve(versionDir, bundleName)
   writeBundleZip(versionDir, bundlePath, ['INSTALL.txt', ...validated.map((v) => `${v.name}.skill`)])
   const bundleSize = statSync(bundlePath).size
-  const bundle: BundleEntry = {
-    path: `${plugin.version}/dtpr-skills.zip`,
-    size: bundleSize,
-    sha256: sha256(bundlePath),
-  }
   console.log(`  → ${relative(outRoot, bundlePath)} (${bundleSize} bytes)`)
-
-  // Top-level manifest the install page (and any verifier) consumes.
-  const manifest: OutputManifest = {
-    plugin: plugin.name,
-    version: plugin.version,
-    generated_at: new Date().toISOString(),
-    bundle,
-    skills: skillEntries,
-  }
-  const manifestPath = resolve(outRoot, 'manifest.json')
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
-  console.log(`  → ${relative(outRoot, manifestPath)}`)
 
   // Sanity check: install doc should reference the current version so
   // the download links don't 404 after a bump. Warn-only so a CI
@@ -250,15 +247,38 @@ function main() {
   const installDoc = resolve(here, '../content/docs/developers/5.agent-skills/1.install.md')
   try {
     const docContent = readFileSync(installDoc, 'utf8')
-    if (!docContent.includes(`/skills/${plugin.version}/`)) {
+    if (!docContent.includes(`/skills/${relDir}/`)) {
       console.warn(
-        `[build-skills] WARNING: ${relative(repoRoot, installDoc)} does not reference /skills/${plugin.version}/. ` +
+        `[build-skills] WARNING: ${relative(repoRoot, installDoc)} does not reference /skills/${relDir}/. ` +
           `Update the bundled-zip section to point at the new version.`
       )
     }
   } catch {
     // Doc not present in this checkout — skip silently.
   }
+
+  return {
+    plugin: plugin.name,
+    version: plugin.version,
+    bundle: { path: `${relDir}/${bundleName}`, size: bundleSize, sha256: sha256(bundlePath) },
+    skills: skillEntries,
+  }
+}
+
+function main() {
+  // Pre-split builds wrote /skills/<version>/ directly; clear any left over.
+  mkdirSync(outRoot, { recursive: true })
+  for (const d of readdirSync(outRoot, { withFileTypes: true })) {
+    if (d.isDirectory() && /^\d+\.\d+\.\d+/.test(d.name)) rmSync(resolve(outRoot, d.name), { recursive: true, force: true })
+  }
+
+  const plugins = PLUGINS.map(buildPlugin)
+
+  // Top-level manifest the install page (and any verifier) consumes.
+  const manifest: OutputManifest = { generated_at: new Date().toISOString(), plugins }
+  const manifestPath = resolve(outRoot, 'manifest.json')
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
+  console.log(`  → ${relative(outRoot, manifestPath)}`)
 
   console.log('[build-skills] done')
 }

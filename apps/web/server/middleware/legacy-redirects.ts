@@ -1,4 +1,5 @@
-import plugin from '../../../../plugin/dtpr/.claude-plugin/plugin.json'
+import dtpr from '../../../../plugin/dtpr/.claude-plugin/plugin.json'
+import dtprStudio from '../../../../plugin/dtpr-studio/.claude-plugin/plugin.json'
 
 export default defineEventHandler((event) => {
   const url = getRequestURL(event)
@@ -8,7 +9,7 @@ export default defineEventHandler((event) => {
     search: url.search,
     method: event.method,
     accept: getRequestHeader(event, 'accept') ?? '',
-    skillsVersion: plugin.version,
+    skillsVersions: { 'dtpr': dtpr.version, 'dtpr-studio': dtprStudio.version },
   })
   if (!redirect) return
 
