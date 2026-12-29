@@ -140,6 +140,9 @@ export async function schemaPromote(
     notes: `Promoted from ${beta.canonical}`,
     content_hash: existing.content_hash,
     locales: existing.locales,
+    // The migration map is cumulative: a successor or a promoted version
+    // still has to tell consumers what replaced the ids older versions used.
+    ...(existing.id_changes !== undefined ? { id_changes: existing.id_changes } : {}),
   }
   SchemaManifestSchema.parse(manifest)
   await writeFile(metaPath, toYaml(manifest), 'utf8')

@@ -142,7 +142,8 @@ function materializeElement(element: Element, categories: Category[]): Materiali
  *   - `default` / `default.dark`   → `'default'` / `'dark'`
  *   - `dark`                       → `'dark'`
  *   - `<null_color_value>` / `.dark` → `'default'` / `'dark'`
- *   - `<colored_value>` / `.dark`  → `{ kind: 'colored', color }`
+ *   - `<colored_value>` / `.dark`  → `{ kind: 'colored', color }`, with
+ *     `outline: true` when the context is bound to a scale
  *     (colored bytes are theme-agnostic — `.dark` is a no-op)
  */
 function toComposeVariant(
@@ -171,7 +172,8 @@ function toComposeVariant(
     )
   }
   if (hit.color === null) return dark ? 'dark' : 'default'
-  return { kind: 'colored', color: hit.color }
+  // Scale ramps start near white, so their icons keep the dark outline.
+  return { kind: 'colored', color: hit.color, ...(ctx?.scale !== undefined ? { outline: true } : {}) }
 }
 
 /**

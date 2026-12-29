@@ -322,7 +322,9 @@ export function buildResolvedDatachain(
   // produce a section; the title falls back to the bare id.
   const sections = declaredCategoryIds.map((id) => {
     const c = categoryById.get(id)
-    const title = c ? extract(c.name, locale, fallbackLocale) || id : id
+    // Prefer the reader-facing label; `name` is the taxonomy name.
+    const label = c?.label?.length ? extract(c.label, locale, fallbackLocale) : ''
+    const title = c ? label || extract(c.name, locale, fallbackLocale) || id : id
     return {
       id,
       title,

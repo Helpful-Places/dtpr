@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { access, cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, appendFile, cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -87,6 +87,24 @@ describe('schema:promote', () => {
     // old beta path and the new stable path must appear in the diff.
     expect(log).toContain('api/schemas/ai/2026-04-16')
     expect(log).toContain('api/schemas/ai/2026-04-16-beta')
+  })
+
+  it('carries id_changes into the stable manifest', async () => {
+    await appendFile(
+      join(sourceRoot, 'ai', '2026-04-16-beta', 'meta.yaml'),
+      'id_changes:\n  - kind: element\n    from: old_mode\n    to: [accept_deny]\n    last_in: ai@2026-04-01-beta\n',
+    )
+    const result = await schemaPromote('ai@2026-04-16-beta', {
+      sourceRoot,
+      gitRoot: scratch,
+      log: captureLog,
+      skipGit: true,
+    })
+    expect(result.ok).toBe(true)
+
+    const metaRaw = await readFile(join(sourceRoot, 'ai', '2026-04-16', 'meta.yaml'), 'utf8')
+    const meta = yaml.load(metaRaw, { schema: yaml.JSON_SCHEMA }) as Record<string, unknown>
+    expect(meta.id_changes).toEqual([{ kind: 'element', from: 'old_mode', to: ['accept_deny'], last_in: 'ai@2026-04-01-beta' }])
   })
 
   it('refuses when the stable target already exists', async () => {

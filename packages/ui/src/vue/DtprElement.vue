@@ -65,7 +65,7 @@ const hasFooter = computed(() => !!slots.footer)
               ? 'dtpr-element__context-tag--colored'
               : 'dtpr-element__context-tag--neutral'"
             :style="display.contextValue.color
-              ? { backgroundColor: display.contextValue.color, color: '#fff' }
+              ? { backgroundColor: display.contextValue.color, color: display.contextValue.textColor ?? '#fff' }
               : undefined"
           >{{ display.contextValue.name }}</span>
         </div>

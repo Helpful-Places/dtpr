@@ -1,0 +1,53 @@
+id: not_available_to_vendor
+category_id: access
+title:
+  - locale: en
+    value: Not available to vendor
+  - locale: fr
+    value: Non disponible pour le vendeur
+  - locale: es
+    value: No disponibles para el proveedor
+  - locale: pt
+    value: Não disponíveis para o fornecedor
+  - locale: fil
+    value: Hindi maa-access ng supplier
+  - locale: km
+    value: អ្នកផ្គត់ផ្គង់មិនអាចចូលប្រើបាន
+  - locale: vi
+    value: Nhà cung cấp không thể truy cập
+  - locale: zh-Hans
+    value: 供应商不可获取
+  - locale: zh-Hant
+    value: 供應商無法取得
+  - locale: nl
+    value: Niet beschikbaar voor de leverancier
+  - locale: de
+    value: Nicht für den Anbieter zugänglich
+description:
+  - locale: en
+    value: Data is not available to the vendor that builds or supplies the technology.
+  - locale: fr
+    value: >-
+      Les données ne sont pas disponibles pour le fournisseur qui construit ou fournit la
+      technologie.
+  - locale: es
+    value: Los datos no están disponibles para el proveedor que desarrolla o suministra la tecnología.
+  - locale: pt
+    value: Os dados não estão disponíveis para o fornecedor que desenvolve ou fornece a tecnologia.
+  - locale: fil
+    value: Hindi maa-access ang data ng vendor na bumubuo o nagsusuplay ng teknolohiya.
+  - locale: km
+    value: អ្នកផ្គត់ផ្គង់ដែលបង្កើត ឬផ្គត់ផ្គង់បច្ចេកវិទ្យាមិនអាចចូលប្រើទិន្នន័យបានទេ។
+  - locale: vi
+    value: Nhà cung cấp xây dựng hoặc cung cấp công nghệ không thể truy cập dữ liệu.
+  - locale: zh-Hans
+    value: 构建或供应该技术的供应商无法获取数据。
+  - locale: zh-Hant
+    value: 建置或供應這項技術的供應商無法取得資料。
+  - locale: nl
+    value: Gegevens zijn niet beschikbaar voor de leverancier die de technologie bouwt of levert.
+  - locale: de
+    value: >-
+      Die Daten sind für den Anbieter, der die Technologie entwickelt oder liefert, nicht
+      zugänglich.
+symbol_id: not_available

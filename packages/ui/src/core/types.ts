@@ -84,6 +84,16 @@ export interface ElementDisplayContextValue {
   id: string
   name: string
   color: string | null
+  /**
+   * Text color that stays readable on `color` (`#000` on light fills,
+   * `#fff` on dark ones). Undefined for tag-style values.
+   */
+  textColor?: '#000' | '#fff'
+  /**
+   * Sentence opening the value name completes, when the context
+   * declares one ("The system is" + "Autonomous").
+   */
+  stem?: string
 }
 
 /**

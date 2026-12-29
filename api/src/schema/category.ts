@@ -50,6 +50,9 @@ export const CategorySchema = z
       .regex(SLUG_PATTERN)
       .describe('Category id (bare slug), whitelisted to [a-zA-Z0-9_-]'),
     name: LocaleValueArraySchema,
+    label: LocaleValueArraySchema.optional().describe(
+      'Optional reader-facing heading for this category on a public disclosure, phrased so the placed elements read as its answer (e.g. "Collected with" above "Camera"). `name` stays the taxonomy name used in authoring tools and documentation; renderers show `label` when present and fall back to `name`.',
+    ),
     description: LocaleValueArraySchema,
     prompt: LocaleValueArraySchema.default([]).describe(
       'Short authoring prompt — the one-line question the author answers when picking elements for this category. Optional.',

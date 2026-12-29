@@ -60,6 +60,7 @@ export function checkLocales(source: SchemaVersionSource): SemanticError[] {
   for (const [ci, cat] of source.categories.entries()) {
     check(cat.name, `categories[${ci}].name`, 'name')
     check(cat.description, `categories[${ci}].description`, 'description')
+    checkOptional(cat.label, `categories[${ci}].label`)
     checkOptional(cat.prompt, `categories[${ci}].prompt`)
     checkOptional(cat.authoring_guidance, `categories[${ci}].authoring_guidance`)
     for (const [exi, ex] of cat.examples.entries()) {
@@ -77,7 +78,9 @@ export function checkLocales(source: SchemaVersionSource): SemanticError[] {
         `categories[${ci}].element_context.description`,
         'element_context.description',
       )
+      checkOptional(cat.element_context.stem, `categories[${ci}].element_context.stem`)
       for (const [vi, cv] of cat.element_context.values.entries()) {
+        checkOptional(cv.label, `categories[${ci}].element_context.values[${vi}].label`)
         check(
           cv.name,
           `categories[${ci}].element_context.values[${vi}].name`,
@@ -106,7 +109,9 @@ export function checkLocales(source: SchemaVersionSource): SemanticError[] {
     if (el.context) {
       check(el.context.name, `elements[${ei}].context.name`, 'context.name')
       check(el.context.description, `elements[${ei}].context.description`, 'context.description')
+      checkOptional(el.context.stem, `elements[${ei}].context.stem`)
       for (const [vi, cv] of el.context.values.entries()) {
+        checkOptional(cv.label, `elements[${ei}].context.values[${vi}].label`)
         check(cv.name, `elements[${ei}].context.values[${vi}].name`, 'context value name')
         check(
           cv.description,
@@ -132,6 +137,19 @@ export function checkLocales(source: SchemaVersionSource): SemanticError[] {
   // Datachain type subchains: name (required non-empty)
   for (const [si, sub] of source.datachainType.subchains.entries()) {
     check(sub.name, `datachainType.subchains[${si}].name`, 'subchain.name')
+  }
+
+  // Datachain type scales: name, description, stem, and each level's
+  // name and description (all required non-empty).
+  for (const [si, scale] of (source.datachainType.scales ?? []).entries()) {
+    const base = `datachainType.scales[${si}]`
+    check(scale.name, `${base}.name`, 'scale.name')
+    check(scale.description, `${base}.description`, 'scale.description')
+    check(scale.stem, `${base}.stem`, 'scale.stem')
+    for (const [li, lvl] of scale.levels.entries()) {
+      check(lvl.name, `${base}.levels[${li}].name`, 'scale level name')
+      check(lvl.description, `${base}.levels[${li}].description`, 'scale level description')
+    }
   }
 
   return findings

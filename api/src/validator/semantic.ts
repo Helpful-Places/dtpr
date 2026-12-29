@@ -17,6 +17,7 @@ import {
   checkSnapshotConsistency,
   type LoadCanonicalSchema,
 } from './rules/snapshot-consistency.ts'
+import { checkScales } from './rules/scales.ts'
 import { checkSymbolRefs } from './rules/symbol-refs.ts'
 import { checkUniqueness } from './rules/uniqueness.ts'
 import { checkVariantReserved } from './rules/variant-reserved.ts'
@@ -39,6 +40,7 @@ export function validateVersion(source: SchemaVersionSource): ValidationResult {
     ...checkSymbolRefs(source),
     ...checkVariantReserved(source),
     ...checkColorContrast(source),
+    ...checkScales(source),
   ]
   return toResult(findings)
 }

@@ -203,7 +203,22 @@ describe('deriveElementDisplay', () => {
         id: 'identifiable',
         name: 'Identifiable',
         color: '#FFD700',
+        textColor: '#000',
       })
+    })
+
+    it('picks white text on a dark fill and carries the context stem', () => {
+      const category = makeCategoryWithContext()
+      category.element_context!.stem = [loc('en', 'The system uses')]
+      category.element_context!.values[0]!.color = '#003366'
+      const result = deriveElementDisplay(
+        makeElement(),
+        makeInstanceElement({ context_type_id: 'identifiable' }),
+        'en',
+        { category },
+      )
+      expect(result.contextValue?.textColor).toBe('#fff')
+      expect(result.contextValue?.stem).toBe('The system uses')
     })
 
     it('populates contextValue with null color for tag-style values', () => {

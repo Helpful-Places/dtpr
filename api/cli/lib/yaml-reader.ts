@@ -5,6 +5,7 @@ import { CategorySchema } from '../../src/schema/category.ts'
 import { DatachainTypeSchema } from '../../src/schema/datachain-type.ts'
 import { ElementSchema } from '../../src/schema/element.ts'
 import { SchemaManifestSchema } from '../../src/schema/manifest.ts'
+import { fillScaleContext, type Scale } from '../../src/schema/scale.ts'
 import type { SchemaVersionSource } from '../../src/validator/types.ts'
 import type { ParsedVersion } from './version-parser.ts'
 
@@ -19,7 +20,11 @@ export class YamlReadError extends Error {
   }
 }
 
-async function parseYamlFile<T>(path: string, schema: { parse: (v: unknown) => T }): Promise<T> {
+async function parseYamlFile<T>(
+  path: string,
+  schema: { parse: (v: unknown) => T },
+  prepare: (raw: unknown) => unknown = (raw) => raw,
+): Promise<T> {
   let raw: string
   try {
     raw = await readFile(path, 'utf8')
@@ -35,7 +40,7 @@ async function parseYamlFile<T>(path: string, schema: { parse: (v: unknown) => T
     throw new YamlReadError(`YAML syntax error in ${path}: ${(e as Error).message}`, path)
   }
   try {
-    return schema.parse(parsed)
+    return schema.parse(prepare(parsed))
   } catch (e) {
     throw new YamlReadError(`Schema validation failed for ${path}: ${(e as Error).message}`, path)
   }
@@ -61,16 +66,30 @@ export async function readSchemaVersion(
     DatachainTypeSchema,
   )
 
+  // Scale-bound contexts leave `values` out of the YAML; they are the
+  // scale's levels, filled in here so everything downstream sees
+  // ordinary context values.
+  const scales = datachainType.scales ?? []
   const categoriesDir = join(versionDir, 'categories')
-  const categories = await readAllInDir(categoriesDir, CategorySchema)
+  const categories = await readAllInDir(categoriesDir, CategorySchema, (raw) =>
+    withScaleContext(raw, 'element_context', scales),
+  )
 
   const elementsDir = join(versionDir, 'elements')
-  const elements = await readAllInDir(elementsDir, ElementSchema)
+  const elements = await readAllInDir(elementsDir, ElementSchema, (raw) =>
+    withScaleContext(raw, 'context', scales),
+  )
 
   const symbolsDir = join(versionDir, 'symbols')
   const symbols = await readSymbolsDir(symbolsDir)
 
   return { manifest, datachainType, categories, elements, symbols }
+}
+
+function withScaleContext(raw: unknown, key: string, scales: readonly Scale[]): unknown {
+  if (raw === null || typeof raw !== 'object' || !(key in raw)) return raw
+  const doc = raw as Record<string, unknown>
+  return { ...doc, [key]: fillScaleContext(doc[key], scales) }
 }
 
 /**
@@ -106,6 +125,7 @@ async function readSymbolsDir(dir: string): Promise<Record<string, string>> {
 async function readAllInDir<T>(
   dir: string,
   schema: { parse: (v: unknown) => T },
+  prepare?: (raw: unknown) => unknown,
 ): Promise<T[]> {
   let entries: string[]
   try {
@@ -116,7 +136,7 @@ async function readAllInDir<T>(
   const yamlFiles = entries.filter((f) => f.endsWith('.yaml') || f.endsWith('.yml')).sort()
   const results: T[] = []
   for (const file of yamlFiles) {
-    results.push(await parseYamlFile(join(dir, file), schema))
+    results.push(await parseYamlFile(join(dir, file), schema, prepare))
   }
   return results
 }

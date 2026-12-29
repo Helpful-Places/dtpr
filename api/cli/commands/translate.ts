@@ -236,6 +236,21 @@ function describeField(file: SchemaFile, path: string): string {
   const leaf = path.split('.').pop()!
   if (file.rel === 'datachain-type.yaml') {
     if (path.startsWith('subchains')) return 'Name of a group of categories, shown as a section heading'
+    if (path.startsWith('scales')) {
+      const scalePath = path.slice(0, path.indexOf(']') + 1)
+      const scale = english(doc, `${scalePath}.name`)
+      const stem = english(doc, `${scalePath}.stem`)
+      if (path.includes('.levels[')) {
+        const level = english(doc, `${path.slice(0, path.lastIndexOf('.'))}.name`)
+        return leaf === 'name'
+          ? `Level name on the scale "${scale}", shown as a short badge; it must complete the sentence opening "${stem}" and be the same part of speech as the other levels`
+          : `Definition of the level "${level}" on the scale "${scale}"`
+      }
+      if (leaf === 'stem') {
+        return `Sentence opening that every level name of the scale "${scale}" completes (e.g. "The system is" + "Autonomous"); shown as the label above a level`
+      }
+      return `${leaf === 'name' ? 'Name' : 'Description'} of a scale that describes the whole system${leaf === 'name' ? ', shown as a heading' : ` ("${scale}")`}`
+    }
     return `${leaf === 'name' ? 'Name' : 'Description'} of the disclosure format itself`
   }
   if (file.rel.startsWith('elements/')) {
@@ -251,13 +266,19 @@ function describeField(file: SchemaFile, path: string): string {
   else if (path === 'description') what = 'Category description'
   else if (path === 'prompt') what = 'Question the category answers, shown as a heading to the public'
   else if (path === 'authoring_guidance') what = 'Guidance for the person authoring a disclosure (not shown to the public)'
-  else if (leaf === 'label') what = 'Form-field label for a free-text value the author fills in'
-  else if (path.includes('values[')) {
+  else if (path === 'label') {
+    what = 'Reader-facing heading for this category on a public disclosure; the elements listed under it read as its answer'
+  } else if (leaf === 'stem') {
+    what = `Sentence opening that every option name of "${sibling('name')}" completes (e.g. "The system is" + "Autonomous"); shown as the label above an option`
+  } else if (path.includes('values[')) {
     what =
       leaf === 'name'
         ? `Option name within "${english(doc, 'element_context.name')}", shown as a short badge`
-        : `Description of the option "${sibling('name')}"`
-  } else {
+        : leaf === 'label'
+          ? `Lead-in printed before an element when the option "${sibling('name')}" is selected, e.g. "Run by" before an organization's name`
+          : `Description of the option "${sibling('name')}"`
+  } else if (leaf === 'label') what = 'Form-field label for a free-text value the author fills in'
+  else {
     what =
       leaf === 'name'
         ? 'Name of a qualifier applied to elements in this category'

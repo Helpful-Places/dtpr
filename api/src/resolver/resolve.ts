@@ -1,4 +1,5 @@
 import type { Category } from '../schema/category.ts'
+import type { Context } from '../schema/context.ts'
 import type { DatachainInstance } from '../schema/datachain-instance.ts'
 import type { DatachainType } from '../schema/datachain-type.ts'
 import type { Element } from '../schema/element.ts'
@@ -40,6 +41,21 @@ function sortLocales<T extends { locale: LocaleCode }>(
   })
 }
 
+function normalizeContextLocales(ctx: Context, locales: ReadonlyArray<LocaleCode>): Context {
+  return {
+    ...ctx,
+    name: sortLocales<LocaleValue>(ctx.name, locales),
+    description: sortLocales<LocaleValue>(ctx.description, locales),
+    ...(ctx.stem ? { stem: sortLocales<LocaleValue>(ctx.stem, locales) } : {}),
+    values: ctx.values.map((v) => ({
+      ...v,
+      name: sortLocales<LocaleValue>(v.name, locales),
+      description: sortLocales<LocaleValue>(v.description, locales),
+      ...(v.label ? { label: sortLocales<LocaleValue>(v.label, locales) } : {}),
+    })),
+  }
+}
+
 /**
  * Apply `sortLocales` to every `LocaleValue[]` reachable on a Category
  * (name, description, prompt, authoring_guidance, plus context.values
@@ -57,18 +73,8 @@ export function normalizeCategoryLocales(cat: Category, locales: ReadonlyArray<L
       label: sortLocales<LocaleValue>(v.label, locales),
     })),
   }
-  if (cat.element_context) {
-    next.element_context = {
-      ...cat.element_context,
-      name: sortLocales<LocaleValue>(cat.element_context.name, locales),
-      description: sortLocales<LocaleValue>(cat.element_context.description, locales),
-      values: cat.element_context.values.map((v) => ({
-        ...v,
-        name: sortLocales<LocaleValue>(v.name, locales),
-        description: sortLocales<LocaleValue>(v.description, locales),
-      })),
-    }
-  }
+  if (cat.label) next.label = sortLocales<LocaleValue>(cat.label, locales)
+  if (cat.element_context) next.element_context = normalizeContextLocales(cat.element_context, locales)
   return next
 }
 
@@ -83,18 +89,7 @@ export function normalizeElementLocales(el: Element, locales: ReadonlyArray<Loca
       label: sortLocales<LocaleValue>(v.label, locales),
     })),
   }
-  if (el.context) {
-    next.context = {
-      ...el.context,
-      name: sortLocales<LocaleValue>(el.context.name, locales),
-      description: sortLocales<LocaleValue>(el.context.description, locales),
-      values: el.context.values.map((v) => ({
-        ...v,
-        name: sortLocales<LocaleValue>(v.name, locales),
-        description: sortLocales<LocaleValue>(v.description, locales),
-      })),
-    }
-  }
+  if (el.context) next.context = normalizeContextLocales(el.context, locales)
   return next
 }
 
@@ -110,6 +105,21 @@ export function normalizeDatachainTypeLocales(
       ...s,
       name: sortLocales<LocaleValue>(s.name, locales),
     })),
+    ...(dt.scales
+      ? {
+          scales: dt.scales.map((scale) => ({
+            ...scale,
+            name: sortLocales<LocaleValue>(scale.name, locales),
+            description: sortLocales<LocaleValue>(scale.description, locales),
+            stem: sortLocales<LocaleValue>(scale.stem, locales),
+            levels: scale.levels.map((l) => ({
+              ...l,
+              name: sortLocales<LocaleValue>(l.name, locales),
+              description: sortLocales<LocaleValue>(l.description, locales),
+            })),
+          })),
+        }
+      : {}),
   }
 }
 
