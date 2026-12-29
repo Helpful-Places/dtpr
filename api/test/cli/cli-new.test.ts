@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { cp, mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { appendFile, cp, mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -61,6 +61,19 @@ describe('schema:new', () => {
     // Element and category files should be copied verbatim.
     const elements = await readdir(join(newDir, 'elements'))
     expect(elements.sort()).toEqual(['accept_deny.yaml', 'cloud_storage.yaml'])
+  })
+
+  it('carries id_changes into the new draft', async () => {
+    await appendFile(
+      join(scratch, 'ai', '2026-04-16-beta', 'meta.yaml'),
+      'id_changes:\n  - kind: element\n    from: old_mode\n    to: [accept_deny]\n    last_in: ai@2026-04-01-beta\n',
+    )
+    const result = await schemaNew('ai', '2026-05-01-beta', { sourceRoot: scratch, log: captureLog })
+    expect(result.ok).toBe(true)
+
+    const metaRaw = await readFile(join(scratch, 'ai', '2026-05-01-beta', 'meta.yaml'), 'utf8')
+    const meta = yaml.load(metaRaw, { schema: yaml.JSON_SCHEMA }) as Record<string, unknown>
+    expect(meta.id_changes).toEqual([{ kind: 'element', from: 'old_mode', to: ['accept_deny'], last_in: 'ai@2026-04-01-beta' }])
   })
 
   it('prefers stable over beta when resolving the newest same-date source', async () => {

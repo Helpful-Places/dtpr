@@ -103,6 +103,9 @@ export async function schemaNew(
     notes: `Drafted from ${sourceCanonical}`,
     content_hash: CONTENT_HASH_SENTINEL,
     locales: existing.locales,
+    // The migration map is cumulative: a successor or a promoted version
+    // still has to tell consumers what replaced the ids older versions used.
+    ...(existing.id_changes !== undefined ? { id_changes: existing.id_changes } : {}),
   }
   // Validate the new manifest against the schema so we fail fast on
   // an unexpected source-locale shape.
